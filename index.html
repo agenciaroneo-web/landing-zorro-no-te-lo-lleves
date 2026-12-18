@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zorro, No Te Lo Llevés! · Cumples organizados de principio a fin en Villa Urquiza</title>
+<meta name="description" content="Salón de eventos en Villa Urquiza: cumples organizados de principio a fin, con el Juego del Aljibe y un equipo que se ocupa de todo. Calculá tu festejo y elegí fecha.">
+<meta name="robots" content="noindex, nofollow"><!-- sacar cuando la landing esté aprobada -->
+<meta property="og:title" content="Zorro, No Te Lo Llevés! · Un cumple organizado de principio a fin">
+<meta property="og:description" content="Salón cubierto y climatizado, el Juego del Aljibe y un equipo que se ocupa de todo. Calculá tu festejo en un minuto.">
+<meta property="og:image" content="video/aljibe.jpg"><!-- cambiar por URL absoluta al publicar -->
+<meta name="theme-color" content="#006873">
+<link rel="icon" href="img/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<script>
+/* =====================================================================
+   MEDICIÓN · se completa recién en el deploy real (Gótica: la revisión va sin píxel)
+   ===================================================================== */
+var MEDICION = {
+  PIXEL_ID: '',  /* [PENDIENTE] píxel nuevo de la landing de Zorro (dataset en la cuenta 41360634) */
+  API: ''        /* [PENDIENTE] URL /exec del Apps Script del panel. Vacío = no guarda (el WhatsApp funciona igual) */
+};
+/* Manda a la planilla sin esperar respuesta: sendBeacon sobrevive aunque la página se vaya a WhatsApp. */
+function enviarAPlanilla(datos){
+  if (!MEDICION.API) return;
+  try {
+    var cuerpo = JSON.stringify(datos);
+    if (navigator.sendBeacon && navigator.sendBeacon(MEDICION.API, new Blob([cuerpo], { type: 'text/plain' }))) return;
+    fetch(MEDICION.API, { method: 'POST', body: cuerpo, keepalive: true, headers: { 'Content-Type': 'text/plain' } }).catch(function(){});
+  } catch(err){}
+}
+/* Píxel de Meta (código oficial) */
+if (MEDICION.PIXEL_ID) {
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;
+  s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', MEDICION.PIXEL_ID);
+  fbq('track', 'PageView');
+}
+</script>
+
+<style>
+/* =====================================================================
+   PALETA ZORRO (la de la calculadora de presupuestos y el logo)
+   ===================================================================== */
+:root{
+  --petroleo:#006873;
+  --petroleo-osc:#00505A;
+  --petroleo-suave:#E6F4F5;
+  --naranja:#F66C2B;          /* del logo */
+  --naranja-cta:#D9531A;      /* botones: más oscuro para que el blanco se lea */
+  --naranja-cta-hover:#BF4511;
+  --naranja-suave:#FEF0E7;
+  --verde:#1A8F4E;          /* cuotas: tranquilidad económica */
+  --verde-osc:#0F6E39;
+  --verde-claro:#8FE3B0;
+  --crema:#F7F5F0;
+  --blanco:#fff;
+  --tinta:#1A1A18;
+  --gris:#5F5E5A;
+  --gris-tenue:#888780;
+  --linea:#D3D1C7;
+  --titulos:"Baloo 2","Nunito",system-ui,sans-serif;
+  --texto:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --radio:22px;
+  --sombra:0 10px 30px rgba(0,60,66,.10);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--crema);color:var(--tinta);font-family:var(--texto);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+img,video{max-width:100%;display:block}
+h1,h2,h3{font-family:var(--titulos);line-height:1.08;margin:0 0 .45em;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(36px,6vw,62px);font-weight:800}
+h2{font-size:clamp(30px,4.4vw,46px);font-weight:800}
+h3{font-size:22px;font-weight:700;line-height:1.2}
+p{margin:0 0 1em}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+section{padding:84px 0;scroll-margin-top:60px}
+.eyebrow{display:inline-block;font-weight:800;font-size:13px;line-height:1.2;letter-spacing:.1em;text-transform:uppercase;padding:7px 14px;border-radius:999px;background:var(--petroleo);color:#fff;margin-bottom:16px}
+.lead{font-size:19px;color:var(--gris)}
+.oscuro{background:var(--petroleo);color:#fff}
+.oscuro .lead,.oscuro p{color:rgba(255,255,255,.86)}
+.oscuro .eyebrow,.hero .eyebrow{background:var(--crema);color:#B8430F}
+.blanco{background:var(--blanco)}
+
+/* Botones */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--naranja-cta);color:#fff;font-family:var(--texto);font-weight:800;font-size:19px;line-height:1.2;
+  padding:18px 28px;border-radius:999px;border:0;cursor:pointer;text-decoration:none;box-shadow:0 6px 0 #A63C0C;transition:transform .12s,box-shadow .12s,background .12s;text-align:center}
+.btn:hover{background:var(--naranja-cta-hover)}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #A63C0C}
+.btn-verde{background:var(--verde);box-shadow:0 6px 0 #0A5129}
+.btn-verde:hover{background:var(--verde-osc)}
+.btn-verde:active{box-shadow:0 2px 0 #0A5129}
+.btn-sec{background:transparent;color:var(--petroleo);box-shadow:inset 0 0 0 2px var(--petroleo)}
+.btn-sec:hover{background:var(--petroleo-suave)}
+.btn-sec:active{transform:none;box-shadow:inset 0 0 0 2px var(--petroleo)}
+.micro{font-size:14px;color:var(--gris-tenue);margin-top:12px}
+.oscuro .micro{color:rgba(255,255,255,.7)}
+
+/* Header */
+.top{background:var(--petroleo);position:sticky;top:0;z-index:20}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+.top .logo{height:46px;width:auto}
+.top .btn{font-size:15px;padding:11px 18px;box-shadow:0 4px 0 #A63C0C}
+
+/* Hero */
+.hero{padding:56px 0 76px;background:var(--petroleo);color:#fff;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto 0 -1px 0;height:46px;background:var(--crema);border-radius:50% 50% 0 0/100% 100% 0 0}
+.hero-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:48px;align-items:center;position:relative;z-index:1}
+.hero .eyebrow{margin-bottom:18px}
+.hero h1{font-size:clamp(34px,4.4vw,52px)}
+.hero h1 em{font-style:normal;color:var(--naranja)}
+.hero .lead{color:rgba(255,255,255,.88);max-width:34em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 28px;padding:0;list-style:none}
+.chips li{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);padding:7px 14px;border-radius:999px;font-weight:700;font-size:15px}
+
+/* Videos y espacios para material */
+.vid{position:relative;border-radius:var(--radio);overflow:hidden;background:#0B3E44;aspect-ratio:9/16;box-shadow:var(--sombra);width:100%;max-width:360px;margin:0 auto}
+.vid video,.vid img{width:100%;height:100%;object-fit:cover}
+.vid .play{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding:22px;border:0;cursor:pointer;color:#fff;font:800 17px var(--texto);
+  background:linear-gradient(to top,rgba(0,40,45,.78),rgba(0,40,45,0) 55%)}
+.vid .play::before{content:"";width:74px;height:74px;border-radius:50%;background:var(--naranja-cta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5v14l11-7z' fill='white'/%3E%3C/svg%3E") center/38px no-repeat;
+  box-shadow:0 6px 20px rgba(0,0,0,.3);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+.ph{position:relative;border-radius:var(--radio);border:2px dashed #9CC7CB;background:repeating-linear-gradient(45deg,#E6F4F5,#E6F4F5 14px,#DDEEF0 14px,#DDEEF0 28px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--petroleo);font-weight:800;font-size:15px;gap:6px;width:100%}
+.ph small{font-weight:600;color:var(--gris);font-size:13px}
+.ph.v{aspect-ratio:9/16;max-width:360px;margin:0 auto}
+.vid.h{aspect-ratio:16/9;max-width:none;border:4px solid rgba(255,255,255,.14)}
+.vid .completo{position:absolute;left:14px;bottom:14px;display:inline-flex;align-items:center;gap:8px;background:rgba(0,40,45,.72);color:#fff;border:0;border-radius:999px;padding:10px 16px 10px 12px;font:800 15px var(--texto);cursor:pointer;backdrop-filter:blur(4px)}
+.vid .completo::before{content:"";width:26px;height:26px;border-radius:50%;background:var(--naranja-cta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5v14l11-7z' fill='white'/%3E%3C/svg%3E") center/16px no-repeat}
+.vid .completo:hover{background:rgba(0,40,45,.9)}
+.ph.c{aspect-ratio:1/1}
+.ph.p{aspect-ratio:3/4}
+.oscuro .ph,.hero .ph{border-color:rgba(255,255,255,.35);background:repeating-linear-gradient(45deg,rgba(255,255,255,.06),rgba(255,255,255,.06) 14px,rgba(255,255,255,.1) 14px,rgba(255,255,255,.1) 28px);color:#fff}
+.oscuro .ph small,.hero .ph small{color:rgba(255,255,255,.7)}
+
+/* Bloques texto + media */
+.split{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+
+/* Dolores */
+.dolores{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:34px}
+.dolor{background:var(--blanco);border-radius:var(--radio);padding:26px 26px 22px;border:1px solid var(--linea);position:relative}
+.dolor .ic{font-size:30px;line-height:1;margin-bottom:12px;display:block}
+.dolor h3{margin-bottom:8px}
+.dolor p{color:var(--gris);margin:0}
+.dolor .giro{display:block;margin-top:14px;padding-top:14px;border-top:1px dashed var(--linea);color:var(--petroleo);font-weight:800}
+.filtro{margin-top:34px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.filtro div{border-radius:var(--radio);padding:22px 24px}
+.filtro .si{background:var(--petroleo-suave)}
+.filtro .no{background:var(--naranja-suave)}
+.filtro h3{font-size:19px}
+.filtro ul{margin:0;padding-left:20px;color:var(--gris)}
+.filtro li{margin:4px 0}
+
+/* Clima */
+.clima-datos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:26px 0}
+.clima-datos div{background:rgba(255,255,255,.1);border-radius:16px;padding:16px;text-align:center;font-weight:700;font-size:15px}
+.clima-datos b{display:block;font-family:var(--titulos);font-size:30px;color:#FFB48A;line-height:1.1}
+
+/* Aljibe: pasos */
+.pasos-aljibe{list-style:none;padding:0;margin:26px 0 0;counter-reset:p}
+.pasos-aljibe li{counter-increment:p;position:relative;padding:0 0 22px 62px}
+.pasos-aljibe li::before{content:counter(p);position:absolute;left:0;top:-2px;width:44px;height:44px;border-radius:50%;background:var(--naranja);color:#fff;font:800 22px var(--titulos);display:flex;align-items:center;justify-content:center}
+.pasos-aljibe li:not(:last-child)::after{content:"";position:absolute;left:21px;top:46px;bottom:4px;border-left:2px dashed var(--linea)}
+.pasos-aljibe b{display:block;font-size:18px}
+.pasos-aljibe span{color:var(--gris)}
+.nota{background:var(--petroleo-suave);border-radius:16px;padding:14px 18px;font-size:15px;color:var(--petroleo-osc);margin-top:10px}
+
+/* Salón: grilla */
+.juegos{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:34px}
+.juego figure{margin:0}
+.juego figcaption{padding:12px 4px 0}
+.juego b{display:block;font-size:17px;line-height:1.25}
+.juego span{color:var(--gris);font-size:15px}
+
+/* Adultos */
+.cronograma{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:10px}
+.cronograma li{display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,.1);border-radius:14px;padding:14px 16px}
+.cronograma .n{flex:none;width:30px;height:30px;border-radius:50%;background:#FFB48A;color:var(--petroleo-osc);font:800 16px var(--titulos);display:flex;align-items:center;justify-content:center}
+
+/* Lo que trae la familia */
+.trae-lista{list-style:none;padding:0;margin:8px 0 22px;display:grid;gap:10px}
+.trae-lista li{display:flex;align-items:center;gap:14px;background:#fff;color:var(--tinta);border-radius:16px;padding:12px 16px;font-weight:800;font-size:18px}
+.trae-lista span{font-size:26px;line-height:1}
+
+/* Incluye */
+.incluye{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
+.incluye > div{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--radio);padding:24px}
+.incluye ul{margin:0;padding:0;list-style:none}
+.incluye li{padding:7px 0 7px 30px;position:relative;border-bottom:1px solid #EFEDE6}
+.incluye li:last-child{border-bottom:0}
+.incluye li::before{content:"";position:absolute;left:2px;top:13px;width:16px;height:16px;border-radius:50%;background:var(--petroleo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z' fill='white'/%3E%3C/svg%3E") center/12px no-repeat}
+.trae{margin-top:22px;color:var(--gris);border-left:4px solid var(--naranja);padding:4px 0 4px 16px}
+
+/* Prueba social */
+.pruebas{display:grid;grid-template-columns:repeat(2,minmax(0,340px));justify-content:center;gap:40px;margin-top:34px;align-items:start}
+.pruebas figcaption{text-align:center;margin-top:12px;font-weight:700;color:var(--gris);font-size:15px}
+
+/* Pagos */
+.pagos{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px;position:relative}
+.pago{background:#fff;border-radius:var(--radio);padding:24px;color:var(--tinta);position:relative}
+.pago .cuando{font-weight:800;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--verde-osc)}
+.pago .cuanto{font:800 34px/1.1 var(--titulos);color:var(--petroleo);margin:6px 0 8px}
+.pago p{color:var(--gris);margin:0;font-size:16px}
+.pago.sena{box-shadow:0 0 0 3px var(--verde) inset}
+.pagos-pie{display:grid;grid-template-columns:1fr auto;gap:28px;align-items:center;margin-top:16px}
+.ejemplo{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:var(--radio);padding:20px 24px}
+.ejemplo .cuando{font-weight:800;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--verde-claro)}
+.oscuro .ejemplo p{margin:6px 0 0;color:#fff;font-size:17px}
+.oscuro .ejemplo .letra-chica{margin-top:12px;font-size:13.5px;color:rgba(255,255,255,.72)}
+.medios{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:22px 0 0;padding:0;list-style:none}
+.medios li{background:rgba(255,255,255,.12);padding:8px 16px;border-radius:999px;font-weight:700;font-size:15px}
+
+/* Cómo reservar */
+.como{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:34px;counter-reset:c}
+.como div{background:var(--blanco);border-radius:var(--radio);padding:24px;border:1px solid var(--linea);counter-increment:c}
+.como div::before{content:"Paso " counter(c);display:block;font-weight:800;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#B8430F;margin-bottom:8px}
+.como p{color:var(--gris);margin:0;font-size:16px}
+
+/* FAQ */
+.faq{max-width:780px;margin:30px auto 0}
+.faq details{background:var(--blanco);border:1px solid var(--linea);border-radius:18px;margin-bottom:12px;padding:0 22px}
+.faq summary{cursor:pointer;font-weight:800;font-size:18px;padding:18px 28px 18px 0;list-style:none;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:0;top:12px;font:800 28px var(--titulos);color:var(--naranja-cta)}
+.faq details[open] summary::after{content:"–"}
+.faq details p{color:var(--gris)}
+
+/* Cierre */
+.cierre{text-align:center}
+.cierre .lead{max-width:36em;margin:0 auto 28px}
+.urgencias{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0 0 30px;padding:0;list-style:none}
+.urgencias li{background:rgba(255,255,255,.12);padding:8px 16px;border-radius:999px;font-weight:700;font-size:15px}
+
+footer{background:var(--petroleo-osc);color:rgba(255,255,255,.8);padding:34px 0 110px;font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:center}
+footer img{height:40px;width:auto}
+
+/* Aviso flotante de cuotas */
+.aviso-cuotas{position:fixed;right:20px;bottom:20px;z-index:25;display:flex;align-items:stretch;max-width:380px;border-radius:20px;
+  background:linear-gradient(135deg,var(--verde),var(--verde-osc));color:#fff;box-shadow:0 14px 34px rgba(0,60,30,.35);border:2px solid rgba(255,255,255,.85);
+  transform:translateY(160%);opacity:0;transition:transform .55s cubic-bezier(.2,1.4,.4,1),opacity .3s,bottom .25s}
+.aviso-cuotas.ver{transform:none;opacity:1}
+.aviso-cuotas.ver.latido{animation:latido 5s ease-in-out 1.2s infinite}
+.aviso-cuotas.oculto{transform:translateY(160%);opacity:0;pointer-events:none;animation:none!important}
+.aviso-cuotas::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 0 rgba(26,143,78,.55);animation:onda 2.6s ease-out 1.4s infinite}
+.aviso-cuotas a{display:flex;align-items:center;gap:12px;padding:13px 6px 13px 14px;color:#fff;text-decoration:none;flex:1}
+.ac-ic{flex:none;width:44px;height:44px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;animation:balanceo 2.6s ease-in-out 1.4s infinite}
+.ac-txt b{display:block;font:800 17px/1.15 var(--titulos)}
+.ac-txt small{display:block;font-size:13.5px;line-height:1.3;opacity:.92;margin-top:2px}
+.ac-ir{flex:none;font:800 22px var(--texto);padding-left:4px}
+.ac-x{flex:none;align-self:flex-start;background:transparent;border:0;color:#fff;opacity:.8;font-size:20px;line-height:1;padding:8px 10px;cursor:pointer}
+.ac-x:hover{opacity:1}
+@keyframes latido{0%,86%,100%{transform:none}90%{transform:translateY(-6px) rotate(-1.2deg)}94%{transform:translateY(0) rotate(1deg)}}
+@keyframes onda{0%{box-shadow:0 0 0 0 rgba(60,200,120,.6)}70%,100%{box-shadow:0 0 0 16px rgba(60,200,120,0)}}
+@keyframes balanceo{0%,70%,100%{transform:none}78%{transform:rotate(-12deg) scale(1.08)}86%{transform:rotate(10deg) scale(1.08)}93%{transform:none}}
+
+.cuotas-hero{display:none;align-items:center;gap:8px;margin-bottom:16px;padding:8px 14px 8px 8px;border-radius:999px;background:linear-gradient(135deg,var(--verde),var(--verde-osc));border:2px solid rgba(255,255,255,.85);color:#fff;text-decoration:none;font-weight:800;font-size:14px;
+  box-shadow:0 0 0 0 rgba(60,200,120,.6);animation:onda 2.6s ease-out 1s infinite}
+.cuotas-hero span{width:28px;height:28px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;animation:balanceo 2.6s ease-in-out 1s infinite}
+
+/* Barra fija en celular */
+.barra{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(247,245,240,.96);backdrop-filter:blur(8px);border-top:1px solid var(--linea);
+  transform:translateY(110%);transition:transform .25s;display:none}
+.barra.ver{transform:none}
+.barra .btn{width:100%;font-size:17px;padding:15px}
+
+/* =====================================================================
+   CALIFICADOR + CALCULADORA (modal)
+   ===================================================================== */
+dialog.cal{border:0;padding:0;border-radius:26px;width:min(560px,calc(100% - 24px));max-height:calc(100dvh - 24px);background:var(--crema);color:var(--tinta);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
+.cal-head{background:var(--petroleo);color:#fff;padding:18px 22px 16px;position:sticky;top:0;z-index:2}
+.cal-head .fila{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.cal-head b{font-family:var(--titulos);font-size:22px;font-weight:800}
+.cal-x{background:rgba(255,255,255,.15);border:0;color:#fff;width:38px;height:38px;border-radius:50%;font-size:22px;cursor:pointer;flex:none}
+.cal-barra{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.cal-barra span{height:6px;border-radius:9px;background:rgba(255,255,255,.22)}
+.cal-barra span.on{background:#FFB48A}
+.cal-body{padding:22px}
+.paso h3{font-size:24px;margin-bottom:4px}
+.paso .ayuda{color:var(--gris);font-size:15px;margin-bottom:18px}
+.campo{margin-bottom:18px}
+.campo > label,.campo > .lbl{display:block;font-weight:800;margin-bottom:8px;font-size:16px}
+.campo .opc{font-weight:600;color:var(--gris-tenue);font-size:14px}
+.opciones{display:flex;flex-wrap:wrap;gap:8px}
+.opciones label{position:relative}
+.opciones input{position:absolute;opacity:0;width:1px;height:1px}
+.opciones span{display:inline-block;padding:10px 16px;border-radius:999px;border:1.5px solid var(--linea);background:#fff;font-weight:700;font-size:15px;cursor:pointer;line-height:1.3}
+.opciones span small{display:block;font-weight:600;font-size:12px;color:var(--gris-tenue)}
+.opciones input:checked + span{background:var(--petroleo);border-color:var(--petroleo);color:#fff}
+.opciones input:checked + span small{color:rgba(255,255,255,.8)}
+.opciones input:focus-visible + span{outline:3px solid #FFB48A;outline-offset:2px}
+.opciones input:disabled + span{opacity:.4;cursor:not-allowed}
+.cal input[type=text],.cal input[type=tel],.cal input[type=date],.cal select,.cal textarea{width:100%;font:600 17px var(--texto);padding:13px 14px;border-radius:14px;border:1.5px solid var(--linea);background:#fff;color:var(--tinta)}
+.cal input:focus,.cal select:focus,.cal textarea:focus{outline:none;border-color:var(--petroleo);box-shadow:0 0 0 3px rgba(0,104,115,.15)}
+/* Calendario propio (día/mes, en español) */
+.calendario{background:#fff;border:1.5px solid var(--linea);border-radius:18px;padding:12px}
+.cal-mes{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal-mes b{font:800 18px var(--titulos);text-transform:capitalize}
+.cal-mes button{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--linea);background:#fff;font:800 20px var(--texto);color:var(--petroleo);cursor:pointer}
+.cal-mes button:disabled{opacity:.3;cursor:default}
+.cal-sem,.cal-grilla{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-sem span{font-size:12px;font-weight:800;color:var(--gris-tenue);text-transform:uppercase;padding:2px 0}
+.cal-grilla button{height:44px;border:0;border-radius:12px;background:transparent;font:700 16px var(--texto);color:var(--tinta);cursor:pointer;position:relative}
+.cal-grilla button:hover:not(:disabled){background:var(--petroleo-suave)}
+.cal-grilla button:disabled{color:#C9C7BE;cursor:default}
+.cal-grilla button.finde:not(:disabled){color:var(--petroleo)}
+.cal-grilla button.sel,.cal-grilla button.sel.finde{background:var(--petroleo);color:#fff}
+.cal-grilla button.sel i{position:absolute;top:2px;right:4px;font:800 10px var(--texto);font-style:normal;color:#FFB48A}
+.elegidas{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;min-height:38px}
+.elegidas button{display:inline-flex;align-items:center;gap:8px;background:var(--petroleo-suave);border:1.5px solid var(--petroleo);color:var(--petroleo-osc);border-radius:999px;padding:7px 12px;font:700 14px var(--texto);cursor:pointer}
+.elegidas button b{font-weight:800}
+.elegidas .vacio{color:var(--gris-tenue);font-size:14px;align-self:center}
+.contador{display:flex;align-items:center;gap:10px}
+.contador button{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--linea);background:#fff;font:800 22px var(--texto);color:var(--petroleo);cursor:pointer}
+.contador output{min-width:56px;text-align:center;font:800 26px var(--titulos)}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cal-error{color:#B3261E;font-weight:700;font-size:15px;min-height:1.2em;margin:4px 0 10px}
+.cal-nav{display:flex;gap:10px;justify-content:space-between;margin-top:6px}
+.cal-nav .btn{flex:1;font-size:17px;padding:15px 18px}
+.cal-nav .btn-sec{flex:0 0 auto}
+.precio{background:var(--blanco);border-radius:20px;padding:20px;border:2px solid var(--petroleo);margin-bottom:20px}
+.precio .et{font-weight:800;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gris-tenue)}
+.precio .monto{font:800 44px/1.05 var(--titulos);color:var(--petroleo);margin:6px 0 2px}
+.precio .det{color:var(--gris);font-size:15px;margin:0}
+.precio .sena{margin-top:14px;padding-top:14px;border-top:1px dashed var(--linea);display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.precio .sena b{font-size:17px}
+.precio ul{margin:12px 0 0;padding-left:20px;font-size:14px;color:var(--gris)}
+.res{text-align:center;padding:10px 0}
+.res .ic{font-size:54px;line-height:1;margin-bottom:10px}
+.res p{color:var(--gris)}
+.hp{position:absolute;left:-9999px}
+.legal{font-size:13px;color:var(--gris-tenue);margin-top:12px;text-align:center}
+
+/* Responsive */
+@media (max-width:900px){
+  section{padding:64px 0}
+  .hero-grid,.split{grid-template-columns:1fr;gap:34px}
+  .split.media-izq > :first-child{order:2}
+  .juegos{grid-template-columns:repeat(2,1fr)}
+  .incluye,.pruebas,.pagos,.pagos-pie{grid-template-columns:1fr}
+  .pruebas{max-width:380px;margin-left:auto;margin-right:auto}
+  .como{grid-template-columns:1fr 1fr}
+  .barra{display:block}
+  .cuotas-hero{display:flex;width:fit-content}
+  body:not(.con-barra) .aviso-cuotas{transform:translateY(160%);opacity:0;pointer-events:none;animation:none!important}
+  .aviso-cuotas{left:12px;right:12px;bottom:12px;max-width:none}
+  body.con-barra .aviso-cuotas{bottom:86px}
+  .aviso-cuotas a{padding:10px 4px 10px 10px;gap:10px}
+  .ac-ic{width:38px;height:38px;font-size:20px;border-radius:12px}
+  .ac-txt b{font-size:15.5px}
+  .ac-txt small{font-size:12.5px}
+}
+@media (max-width:620px){
+  body{font-size:16px}
+  .top .btn{display:none}
+  .dolores,.filtro,.como{grid-template-columns:1fr}
+  .clima-datos{grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .clima-datos div{padding:12px 6px;font-size:13px}
+  .clima-datos b{font-size:24px}
+  .hero .btn{width:100%}
+  .hero .eyebrow{font-size:11.5px;letter-spacing:.07em;padding:6px 12px}
+  .hero-grid{gap:26px}
+  .vid.h{margin:0 -8px;width:calc(100% + 16px);border-width:3px}
+  .vid .completo{left:10px;bottom:10px;font-size:14px;padding:8px 14px 8px 10px}
+  .dos{grid-template-columns:1fr}
+  .cal-body{padding:18px}
+  .precio .monto{font-size:38px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.barra,.aviso-cuotas{transition:none}.aviso-cuotas,.aviso-cuotas::before,.ac-ic,.cuotas-hero,.cuotas-hero span{animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a href="#" aria-label="Zorro, No Te Lo Llevés! – inicio"><img class="logo" src="img/logo.svg" alt="Zorro, No Te Lo Llevés!"></a>
+    <a class="btn" href="#calcular" data-cal="header">Calculá tu festejo</a>
+  </div>
+</header>
+
+<main>
+<!-- =================================================== HERO -->
+<section class="hero" id="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <a class="cuotas-hero" href="#pagos"><span aria-hidden="true">💳</span>Financialo en cuotas, sin tarjeta →</a>
+      <span class="eyebrow">Salón de eventos en Villa Urquiza</span>
+      <h1>Un cumple organizado de principio a fin. <em>Vos solo disfrutás.</em></h1>
+      <p class="lead">Un equipo que no improvisa: animación, juegos, el Juego del Aljibe y cada momento en su lugar. Vos traés la torta y lo de los adultos; del resto nos ocupamos nosotros.</p>
+      <ul class="chips">
+        <li>📋 Todo organizado</li>
+        <li>🗝️ El Juego del Aljibe</li>
+        <li>☔ Bajo techo y climatizado</li>
+      </ul>
+      <a class="btn" href="#calcular" data-cal="hero">Calculá tu festejo y elegí fecha</a>
+      <p class="micro">Ves el valor en un minuto, sin compromiso. Después seguimos por WhatsApp.</p>
+    </div>
+    <div>
+      <!-- Recorrido: arranca un adelanto de 15 s sin sonido; "Ver el recorrido completo" carga el video entero con sonido. -->
+      <div class="vid h" id="recorrido">
+        <video src="video/recorrido-loop.mp4" poster="video/recorrido.jpg" autoplay muted loop playsinline preload="auto" aria-label="Recorrido por el salón"></video>
+        <button class="completo" type="button">Ver el recorrido completo</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================================================== DOLOR -->
+<section id="dolor">
+  <div class="wrap">
+    <span class="eyebrow">¿Te suena alguna?</span>
+    <h2>Organizar un cumple no debería ser otro trabajo</h2>
+    <p class="lead">Si ya pasaste por alguna de estas, sabés de qué hablamos.</p>
+    <div class="dolores">
+      <div class="dolor">
+        <span class="ic">😮‍💨</span>
+        <h3>Llegar al cumple agotado</h3>
+        <p>Semanas coordinando comida, deco, animación y piñata. Y el día del festejo estás resolviendo en vez de disfrutar.</p>
+        <span class="giro">Acá está todo organizado. Vos traés la torta y disfrutás.</span>
+      </div>
+      <div class="dolor">
+        <span class="ic">🎈</span>
+        <h3>El pelotero del que nadie se acuerda</h3>
+        <p>Los chicos entran, saltan, salen. Sin historia, sin un momento propio. A las dos semanas nadie se acuerda de nada.</p>
+        <span class="giro">Acá viven una aventura que después cuentan.</span>
+      </div>
+      <div class="dolor">
+        <span class="ic">🪅</span>
+        <h3>La piñata que termina en llanto</h3>
+        <p>Empujones, alguno que se queda sin nada, algún golpe. El momento que tenía que ser el mejor termina mal.</p>
+        <span class="giro">Acá el cierre es el Juego del Aljibe: todos ganan una carta.</span>
+      </div>
+      <div class="dolor">
+        <span class="ic">🌧️</span>
+        <h3>Mirar el pronóstico toda la semana</h3>
+        <p>En la plaza o en casa, un día de lluvia, viento o calor te cambia todo: suspender, reprogramar, avisar a 40 familias.</p>
+        <span class="giro">Acá es bajo techo y climatizado. El cumple no corre peligro.</span>
+      </div>
+    </div>
+
+    <div class="filtro">
+      <div class="si">
+        <h3>Zorro es para vos si…</h3>
+        <ul>
+          <li>Querés que el cumple de tu hijo o hija (de 1 a 12 años) sea especial y se recuerde.</li>
+          <li>Querés estar presente, no trabajando en el festejo.</li>
+          <li>Preferís una sola contratación que resuelva todo.</li>
+        </ul>
+      </div>
+      <div class="no">
+        <h3>Quizás no somos para vos si…</h3>
+        <ul>
+          <li>Buscás el salón más barato de la zona, sin importar qué incluye.</li>
+          <li>Buscás un inflable gigante y un animador gritando con micrófono.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================================================== ORGANIZACIÓN -->
+<section class="oscuro" id="organizacion">
+  <div class="wrap split">
+    <div>
+      <span class="eyebrow">Todo organizado</span>
+      <h2>Acá nada se improvisa. Vos solo traés tres cosas.</h2>
+      <ul class="trae-lista">
+        <li><span>🎂</span>La torta</li>
+        <li><span>🥪</span>La comida de los adultos</li>
+        <li><span>🥤</span>La bebida que prefieran los adultos</li>
+      </ul>
+      <p class="lead">Todo lo demás está incluido. Cada cumple sigue un plan armado de principio a fin, y el equipo se encarga de que cada momento pase cuando tiene que pasar:</p>
+      <!-- [CONFIRMAR] orden real de los momentos del festejo y si hay tiempos fijos -->
+      <ul class="cronograma">
+        <li><span class="n">1</span><div><b>Llegada y juego libre.</b> Los chicos arrancan a jugar con los coordinadores.</div></li>
+        <li><span class="n">2</span><div><b>La aventura del bosque.</b> Juegos y dinámicas según la edad.</div></li>
+        <li><span class="n">3</span><div><b>El Juego del Aljibe.</b> El momento estrella, con el cumpleañero como protagonista.</div></li>
+        <li><span class="n">4</span><div><b>Velitas y torta.</b> Nos ocupamos de que salga perfecto (y de la foto).</div></li>
+      </ul>
+      <p class="micro">Mientras tanto, los adultos tienen su propio sector, separado del de los chicos, con café, té y mate y camareros atendiendo.</p>
+    </div>
+    <div>
+      <div class="vid" data-click>
+        <video src="video/zorro-cafecito.mp4" poster="video/zorro-cafecito.jpg" preload="none" playsinline></video>
+        <button class="play" type="button" aria-label="Ver el video del zorro">Mientras tanto, un cafecito</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================================================== ALJIBE -->
+<section id="aljibe">
+  <div class="wrap split media-izq">
+    <div>
+      <div class="vid" data-click>
+        <video src="video/aljibe.mp4" poster="video/aljibe.jpg" preload="none" playsinline></video>
+        <button class="play" type="button" aria-label="Ver el video del Juego del Aljibe">Lucas y Yamila te lo cuentan</button>
+      </div>
+    </div>
+    <div>
+      <span class="eyebrow">Solo en Zorro</span>
+      <h2>El Juego del Aljibe: el momento que los chicos van a contar</h2>
+      <p class="lead">En vez de una piñata, una aventura. Peter y Sara, los Guardianes del Bosque, guían a los chicos en un desafío que resuelven entre todos.</p>
+      <ol class="pasos-aljibe">
+        <li><b>Un arbusto lanza un mensaje</b><span>Trae un código secreto que hay que descifrar.</span></li>
+        <li><b>Lo resuelven en equipo</b><span>Los chicos buscan la respuesta juntos, guiados por los Guardianes.</span></li>
+        <li><b>El cumpleañero gira la manija</b><span>Y, como por arte de magia, el balde sube del aljibe.</span></li>
+        <li><b>Cada invitado se lleva una carta</b><span>Una carta al azar del mazo Guardianes del Bosque, para coleccionar y jugar.</span></li>
+      </ol>
+      <p class="nota">¿Querés piñata igual? También se puede. Avisanos antes y traé las bolsitas.</p>
+    </div>
+  </div>
+</section>
+
+<!-- =================================================== EL SALÓN -->
+<section class="blanco" id="salon">
+  <div class="wrap">
+    <span class="eyebrow">El salón</span>
+    <h2>Juegan de verdad. Sin inflable ruidoso.</h2>
+    <p class="lead">Cada rincón está pensado para que los chicos se muevan, se diviertan y no se aburran ni un minuto.</p>
+    <div class="juegos">
+      <figure class="juego"><div class="ph c">📷 Foto<small>cuadrada 1:1</small></div><figcaption><b>Súper laberinto de 3 pisos</b><span>Bajo norma IRAM.</span></figcaption></figure>
+      <figure class="juego"><div class="ph c">📷 Foto<small>cuadrada 1:1</small></div><figcaption><b>Cama saltarina</b><span>Con cubos de goma espuma.</span></figcaption></figure>
+      <figure class="juego"><div class="ph c">📷 Foto<small>cuadrada 1:1</small></div><figcaption><b>Juegos arcade</b><span>Para los más nostálgicos, grandes incluidos.</span></figcaption></figure>
+      <figure class="juego"><div class="ph c">📷 Foto<small>cuadrada 1:1</small></div><figcaption><b>Metegol y mini tejo</b><span>Para competir entre amigos.</span></figcaption></figure>
+      <figure class="juego"><div class="ph c">📷 Foto<small>cuadrada 1:1</small></div><figcaption><b>Sector de maquillaje</b><span>Para transformarse en lo que quieran.</span></figcaption></figure>
+      <figure class="juego"><div class="ph c">📷 Foto<small>cuadrada 1:1</small></div><figcaption><b>Mini disco con luces</b><span>Para el momento de bailar.</span></figcaption></figure>
+      <figure class="juego"><div class="ph c">📷 Foto<small>cuadrada 1:1</small></div><figcaption><b>Sector de la torta</b><span>El lugar para las velitas y la foto.</span></figcaption></figure>
+      <figure class="juego"><div class="ph c">📷 Foto<small>cuadrada 1:1</small></div><figcaption><b>El aljibe</b><span>El corazón del bosque.</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- =================================================== CLIMA -->
+<section class="oscuro" id="clima">
+  <div class="wrap split">
+    <div>
+      <span class="eyebrow">Y además, llueva o no</span>
+      <h2>El cumple se hace igual. <span style="color:var(--naranja)">Llueva, truene o haga 38°.</span></h2>
+      <p class="lead">Festejar al aire libre es jugarse al pronóstico: una tormenta de verano o una ola de calor alcanzan para arruinar semanas de organización. Acá no.</p>
+      <div class="clima-datos">
+        <div><b>☔</b>Si llueve, se festeja</div>
+        <div><b>🌡️</b>Climatizado en verano e invierno</div>
+        <div><b>📅</b>Tu fecha queda firme</div>
+      </div>
+      <p>El salón es cubierto y climatizado. No hay plan B que armar ni familias a las que avisar a último momento: la fecha que elegís es la fecha del cumple.</p>
+      <a class="btn" href="#calcular" data-cal="clima">Asegurá tu fecha</a>
+    </div>
+    <div>
+      <!-- [MATERIAL] Foto del salón: interior luminoso, idealmente con chicos jugando -->
+      <div class="ph p">📷 Foto: el salón por dentro<small>vertical 3:4 · que se vea cubierto y amplio</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- =================================================== QUÉ INCLUYE -->
+<section id="incluye">
+  <div class="wrap">
+    <span class="eyebrow">Una sola contratación</span>
+    <h2>Todo lo que incluye tu festejo</h2>
+    <p class="lead">2 horas y media de cumple, con todo resuelto.</p>
+    <div class="incluye">
+      <div>
+        <h3>La experiencia</h3>
+        <ul>
+          <li>Animación de los Guardabosques</li>
+          <li>Juegos y dinámicas según la edad</li>
+          <li>El Juego del Aljibe</li>
+          <li>Insignia y cartas coleccionables</li>
+          <li>Souvenirs y tarjeta de invitación digital</li>
+          <li>Mini disco y proyector</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Para los chicos</h3>
+        <ul>
+          <li>Bocaditos de pollo, pizza y bastones de papa al horno</li>
+          <li>Mesa dulce: mini arrocitas y alfajorcitos de maicena</li>
+          <li>Bebida libre: agua saborizada y agua</li>
+          <li>Coordinadores cada 15 chicos</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Para los grandes</h3>
+        <ul>
+          <li>Sector propio, separado de los chicos</li>
+          <li>Café, té y mate</li>
+          <li>Camareros atendiendo</li>
+          <li>Juegos de mesa</li>
+          <li>Servicio de emergencias médicas</li>
+        </ul>
+      </div>
+    </div>
+    <p class="trae"><b>Vos traés la torta, la comida de los adultos y su bebida. Todo lo demás está incluido.</b><br>¿Querés sumar un show de magia, burbujas o títeres? Te contamos por WhatsApp.</p>
+  </div>
+</section>
+
+<!-- =================================================== PAGOS -->
+<section class="oscuro" id="pagos">
+  <div class="wrap">
+    <span class="eyebrow">Plan de pagos a tu medida</span>
+    <h2>Financialo en cuotas. <span style="color:var(--verde-claro)">Sin tarjeta.</span></h2>
+    <p class="lead">No tenés que pagar todo junto. Reservás con la seña y después vas pagando como quieras, en las cuotas que necesites. Lo único: el día del cumple tiene que estar todo saldado.</p>
+    <div class="pagos">
+      <div class="pago sena"><span class="cuando">Para reservar</span><div class="cuanto">$200.000</div><p>La seña asegura tu fecha y <b>congela el precio del paquete</b>: si después hay aumentos, a vos no te tocan.</p></div>
+      <div class="pago"><span class="cuando">Hasta el cumple</span><div class="cuanto">Vas pagando como quieras</div><p>En las cuotas y los montos que te queden cómodos. Sin tarjeta de crédito.</p></div>
+      <div class="pago"><span class="cuando">El día del cumple</span><div class="cuanto">Todo saldado</div><p>Ese día el total tiene que estar completo. Y vos, a disfrutar.</p></div>
+    </div>
+    <div class="pagos-pie">
+      <div class="ejemplo">
+        <span class="cuando">Ejemplo · festejo de $750.000</span>
+        <p>Seña de <b>$200.000</b> y el resto (<b>$550.000</b>) en 2 pagos de $275.000, en 5 de $110.000 o como prefieras.</p>
+        <p class="letra-chica">Las cuotas son pagos parciales que hacés antes del evento. El día del festejo el total tiene que estar saldado. El precio promocional es abonando en efectivo; con tarjeta, por Mercado Pago, hay recargo.</p>
+      </div>
+      <a class="btn btn-verde" href="#calcular" data-cal="pagos">Calculá tu festejo y tus pagos</a>
+    </div>
+  </div>
+</section>
+
+<!-- =================================================== PRUEBA SOCIAL -->
+<section class="blanco" id="familias">
+  <div class="wrap">
+    <span class="eyebrow">Lo que cuentan las familias</span>
+    <h2>Mamás reales, cumples reales</h2>
+    <p class="lead">Sin actores: son familias que ya festejaron en Zorro.</p>
+    <div class="pruebas">
+      <figure>
+        <div class="vid" data-click>
+          <video src="video/ugc-mama.mp4" poster="video/ugc-mama.jpg" preload="none" playsinline></video>
+          <button class="play" type="button" aria-label="Ver el video de una mamá que festejó en Zorro">Una mamá cuenta su experiencia</button>
+        </div>
+        <figcaption>Su cumple al aire libre terminó con lluvia. Este año eligió Zorro.</figcaption>
+      </figure>
+      <figure>
+        <div class="vid" data-click>
+          <video src="video/resena-sandra.mp4" poster="video/resena-sandra.jpg" preload="none" playsinline></video>
+          <button class="play" type="button" aria-label="Ver la reseña de Sandra">La reseña de Sandra</button>
+        </div>
+        <figcaption>“Excelente todo”: Lucas y Yamila leen la reseña de Sandra</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- =================================================== CÓMO RESERVAR -->
+<section id="como">
+  <div class="wrap">
+    <span class="eyebrow">Cómo reservar</span>
+    <h2>De la idea a la fecha asegurada</h2>
+    <div class="como">
+      <div><h3>Calculá tu festejo</h3><p>Elegí hasta 3 fechas posibles, el turno y cuántos invitados son. Ves el valor al instante.</p></div>
+      <div><h3>Te confirmamos la fecha</h3><p>Te escribimos por WhatsApp con tus datos ya cargados, sin repetir nada.</p></div>
+      <div><h3>Conocé el salón</h3><p>Si querés, vení a verlo antes. Es la mejor forma de imaginarte el cumple.</p></div>
+      <div><h3>Reservá con la seña</h3><p>La seña reserva tu fecha y congela el precio. El resto, en las cuotas que necesites.</p></div>
+    </div>
+    <p style="margin-top:34px"><a class="btn" href="#calcular" data-cal="como">Empezar: calculá tu festejo</a></p>
+  </div>
+</section>
+
+<!-- =================================================== FAQ -->
+<section class="blanco" id="faq">
+  <div class="wrap">
+    <div style="text-align:center"><span class="eyebrow">Preguntas frecuentes</span></div>
+    <h2 style="text-align:center">Lo que nos preguntan antes de reservar</h2>
+    <div class="faq">
+      <details><summary>¿Y si llueve o hace mucho calor?</summary><p>No pasa nada: el salón es cubierto y climatizado. El cumple se hace igual, con lluvia, viento o 38°.</p></details>
+      <details><summary>¿Para qué edades es?</summary><p>Para cumples de 1 a 12 años. Los juegos y las dinámicas se adaptan a la edad del cumpleañero. <!-- [CONFIRMAR] desde qué edad participan del Juego del Aljibe --></p></details>
+      <details><summary>¿Cuántos invitados entran?</summary><p>Hasta 90 personas entre chicos y adultos. El paquete base incluye hasta 30 chicos y 20 adultos (o 15 chicos y 35 adultos); si son más, se suma un adicional por persona.</p></details>
+      <details><summary>¿Qué pasa con la seña si tengo que cambiar la fecha?</summary><p>[CONFIRMAR política de cancelación y reprogramación de la seña]</p></details>
+      <details><summary>¿Puedo decorar o llevar piñata?</summary><p>Sí. Pueden entrar hasta 3 personas 15 minutos antes para decorar, con todo armado. Se puede usar cinta de papel o hilo. Si querés piñata, avisanos y traé las bolsitas. Por seguridad y limpieza no se permite papel picado, confeti, glitter, serpentina, espuma ni silbatos.</p></details>
+      <details><summary>¿Cómo se paga?</summary><p>Reservás con una seña de $200.000 por transferencia, que además congela el precio. El resto lo podés pagar en cuotas, sin tarjeta: vas haciendo pagos parciales como quieras y el día del festejo tiene que estar todo saldado. En efectivo tenés el precio promocional; con tarjeta, por Mercado Pago, hay recargo.</p></details>
+      <details><summary>¿Dónde queda?</summary><p>En Av. Triunvirato 3662, Villa Urquiza, CABA.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- =================================================== CIERRE -->
+<section class="oscuro cierre" id="cierre">
+  <div class="wrap">
+    <h2>Las fechas de verano se llenan rápido</h2>
+    <p class="lead">Calculá tu festejo, elegí tus fechas posibles y te confirmamos por WhatsApp cuál está libre.</p>
+    <ul class="urgencias">
+      <li>🔒 La seña congela el precio del paquete</li>
+      <li>☀️ Verano sin depender del clima</li>
+    </ul>
+    <a class="btn" href="#calcular" data-cal="cierre">Calculá tu festejo</a>
+    <p class="micro">Un minuto, sin compromiso.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="img/logo.svg" alt="Zorro, No Te Lo Llevés!">
+    <div>Av. Triunvirato 3662, Villa Urquiza, CABA · <a href="privacidad/">Privacidad</a></div>
+  </div>
+</footer>
+
+<div class="barra" id="barra-cta"><a class="btn" href="#calcular" data-cal="barra">Calculá tu festejo</a></div>
+
+<!-- Aviso flotante: avisa desde el primer momento que se puede financiar. Lleva a la sección de pagos. -->
+<div class="aviso-cuotas" id="aviso-cuotas" role="complementary" aria-label="Financiación">
+  <a href="#pagos">
+    <span class="ac-ic" aria-hidden="true">💳</span>
+    <span class="ac-txt"><b>Financialo en cuotas, sin tarjeta</b><small>Reservás con $200.000 y pagás como quieras</small></span>
+    <span class="ac-ir" aria-hidden="true">→</span>
+  </a>
+  <button type="button" class="ac-x" aria-label="Cerrar aviso">×</button>
+</div>
+
+<!-- =====================================================================
+     CALIFICADOR + CALCULADORA
+     Los "name" son el esquema del lead que guarda la planilla y lee el panel.
+     ===================================================================== -->
+<dialog class="cal" id="cal" aria-labelledby="cal-titulo">
+  <form id="cal-form" novalidate>
+    <div class="cal-head">
+      <div class="fila"><b id="cal-titulo">Calculá tu festejo</b><button type="button" class="cal-x" data-cerrar aria-label="Cerrar">×</button></div>
+      <div class="cal-barra" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    </div>
+    <div class="cal-body">
+      <!-- PASO 1 -->
+      <div class="paso" data-paso="1">
+        <h3>¿Qué festejan?</h3>
+        <p class="ayuda">Paso 1 de 4</p>
+        <div class="campo">
+          <div class="opciones">
+            <label><input type="radio" name="tipo_evento" value="cumpleaños"><span>🎂 Cumpleaños</span></label>
+            <label><input type="radio" name="tipo_evento" value="bautismo o comunión"><span>🕊️ Bautismo o comunión</span></label>
+            <label><input type="radio" name="tipo_evento" value="egresaditos"><span>🎓 Egresaditos</span></label>
+          </div>
+        </div>
+        <div class="campo" id="campo-edad">
+          <label for="edad_cumple">¿Cuántos años cumple?</label>
+          <select id="edad_cumple" name="edad_cumple">
+            <option value="">Elegí</option>
+            <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+            <option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option>
+            <option value="13+">13 o más</option>
+          </select>
+        </div>
+        <div class="campo" id="campo-homenajeado">
+          <label for="homenajeado">¿Cómo se llama? <span class="opc">(opcional)</span></label>
+          <input type="text" id="homenajeado" name="homenajeado" maxlength="40" autocomplete="off" placeholder="Así lo llamamos por su nombre">
+        </div>
+        <p class="cal-error" role="alert"></p>
+        <div class="cal-nav"><button type="button" class="btn" data-sig>Siguiente</button></div>
+      </div>
+
+      <!-- PASO 2 -->
+      <div class="paso" data-paso="2" hidden>
+        <h3>¿Cuándo te gustaría festejar?</h3>
+        <p class="ayuda">Paso 2 de 4 · Tocá hasta 3 fechas posibles y te confirmamos cuál está libre.</p>
+        <div class="campo">
+          <div class="calendario">
+            <div class="cal-mes"><button type="button" data-mes="-1" aria-label="Mes anterior">‹</button><b id="cal-mes-titulo"></b><button type="button" data-mes="1" aria-label="Mes siguiente">›</button></div>
+            <div class="cal-sem" aria-hidden="true"><span>lu</span><span>ma</span><span>mi</span><span>ju</span><span>vi</span><span>sá</span><span>do</span></div>
+            <div class="cal-grilla" id="cal-grilla"></div>
+          </div>
+          <div class="elegidas" id="elegidas" aria-live="polite"></div>
+          <input type="hidden" name="fecha_1"><input type="hidden" name="fecha_2"><input type="hidden" name="fecha_3">
+        </div>
+        <div class="campo">
+          <span class="lbl">¿En qué turno?</span>
+          <div class="opciones" id="turnos">
+            <label><input type="radio" name="turno" value="mañana"><span>Mañana<small>9:30 · sáb, dom y feriados</small></span></label>
+            <label><input type="radio" name="turno" value="mediodía"><span>Mediodía<small>12:30</small></span></label>
+            <label><input type="radio" name="turno" value="tarde"><span>Tarde<small>16:00</small></span></label>
+            <label><input type="radio" name="turno" value="noche"><span>Noche<small>19:30 · sáb, dom y feriados</small></span></label>
+          </div>
+        </div>
+        <p class="cal-error" role="alert"></p>
+        <div class="cal-nav"><button type="button" class="btn btn-sec" data-ant>Atrás</button><button type="button" class="btn" data-sig>Siguiente</button></div>
+      </div>
+
+      <!-- PASO 3 -->
+      <div class="paso" data-paso="3" hidden>
+        <h3>¿Cuántos invitados calculás?</h3>
+        <p class="ayuda">Paso 3 de 4 · Un número aproximado alcanza.</p>
+        <div class="dos">
+          <div class="campo">
+            <span class="lbl" id="lbl-ninos">Chicos</span>
+            <div class="contador" data-campo="ninos"><button type="button" data-d="-1" aria-label="Menos chicos">−</button><output aria-labelledby="lbl-ninos">20</output><button type="button" data-d="1" aria-label="Más chicos">+</button></div>
+            <input type="hidden" name="ninos" value="20">
+          </div>
+          <div class="campo">
+            <span class="lbl" id="lbl-adultos">Adultos</span>
+            <div class="contador" data-campo="adultos"><button type="button" data-d="-1" aria-label="Menos adultos">−</button><output aria-labelledby="lbl-adultos">15</output><button type="button" data-d="1" aria-label="Más adultos">+</button></div>
+            <input type="hidden" name="adultos" value="15">
+          </div>
+        </div>
+        <p class="ayuda" id="base-info"></p>
+        <p class="cal-error" role="alert"></p>
+        <div class="cal-nav"><button type="button" class="btn btn-sec" data-ant>Atrás</button><button type="button" class="btn" data-sig>Ver el valor</button></div>
+      </div>
+
+      <!-- PASO 4 -->
+      <div class="paso" data-paso="4" hidden>
+        <div class="precio" id="precio"></div>
+        <div class="campo">
+          <span class="lbl">¿En qué etapa estás?</span>
+          <div class="opciones">
+            <label><input type="radio" name="etapa" value="quiero reservar"><span>Quiero reservar una de mis fechas</span></label>
+            <label><input type="radio" name="etapa" value="comparando salones"><span>Estoy comparando salones</span></label>
+            <label><input type="radio" name="etapa" value="recién averiguo"><span>Recién empiezo a averiguar</span></label>
+          </div>
+        </div>
+        <div class="dos">
+          <div class="campo"><label for="nombre">Tu nombre</label><input type="text" id="nombre" name="nombre" autocomplete="given-name" maxlength="40"></div>
+          <div class="campo"><label for="telefono">Tu WhatsApp</label><input type="tel" id="telefono" name="telefono" autocomplete="tel" inputmode="tel" placeholder="11 1234-5678" maxlength="25"></div>
+        </div>
+        <input type="text" name="web" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="cal-error" role="alert"></p>
+        <div class="cal-nav"><button type="button" class="btn btn-sec" data-ant>Atrás</button><button type="submit" class="btn">Consultar mis fechas por WhatsApp</button></div>
+        <p class="legal">Usamos tus datos solo para responderte. <a href="privacidad/" target="_blank">Privacidad</a></p>
+      </div>
+
+      <!-- RESULTADOS -->
+      <div class="res" data-res="ok" hidden>
+        <div class="ic">🦊</div>
+        <h3>¡Listo, <span data-nombre></span>!</h3>
+        <p>Te abrimos WhatsApp con tus fechas, el turno y los invitados ya escritos. Solo tenés que tocar <b>enviar</b>.</p>
+        <a class="btn" id="cal-wa" href="#" rel="noopener">Abrir WhatsApp</a>
+        <p class="micro">Si no se abrió solo, tocá el botón.</p>
+      </div>
+      <div class="res" data-res="no" hidden>
+        <div class="ic">🌳</div>
+        <h3>Gracias por pensar en Zorro</h3>
+        <p data-motivo></p>
+        <button type="button" class="btn btn-sec" data-cerrar>Cerrar</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<script>
+/* =====================================================================
+   CONFIGURACIÓN (precios y reglas · fuente: cerebro_zorro, julio 2026)
+   ===================================================================== */
+var WA_NUMERO = '5491122546284'; /* 15 2254 6284 */
+var SENA = 200000;               /* [CONFIRMAR] la ficha de dic-2026 dice $200.000; el cerebro de jun-2026 decía $150.000 */
+var CAPACIDAD = 90;
+/* [CONFIRMAR] valores vigentes. Paquete base en efectivo. Clave = año-mes de la 1ª fecha. */
+var TEMPORADAS = {
+  '2026-12': { label: 'diciembre 2026', fds: 750000, semana_t: 720000, semana_m: 620000 },
+  '2027-01': { label: 'enero 2027',     fds: 750000, semana_t: 720000, semana_m: 620000 },
+  '2027-02': { label: 'febrero 2027',   fds: 750000, semana_t: 720000, semana_m: 620000 }
+};
+var EGRESADITOS = { porEgresadito: 60000, minimo: 15, senaPct: 0.5 };
+/* Bases del paquete: hasta 30 chicos y 20 adultos, o hasta 15 chicos y 35 adultos. */
+function entraEnBase(n, a){ return (n <= 30 && a <= 20) || (n <= 15 && a <= 35); }
+var MENSAJES_NO = {
+  'edad fuera de rango': 'Nuestro salón está pensado para cumples de 1 a 12 años, así que para esta edad no es el lugar ideal. ¡Que tengan un gran festejo!',
+  'supera capacidad': 'En el salón entran hasta 90 personas entre chicos y adultos. Si el número puede bajar, volvé a calcular. Si no, escribinos al 11 2254-6284 y lo vemos.'
+};
+
+function fmt(n){ return '$' + n.toLocaleString('es-AR'); }
+var DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+function leerFecha(v){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+function fechaCorta(d){ return DIAS[d.getDay()].slice(0,3) + ' ' + ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2); }
+/* Tarifa según el día de la 1ª fecha y el turno (los feriados se ajustan por WhatsApp). */
+function tarifa(d, turno){
+  var dow = d.getDay(), finde = dow === 0 || dow === 6;
+  if (finde) {
+    if (turno === 'mañana') return 'semana_m';               /* turno mañana 9:30 FDS: promo de 2 h */
+    if (turno === 'noche' && dow === 0) return 'semana_t';   /* último turno del domingo previo a día hábil */
+    return 'fds';
+  }
+  if (turno === 'mañana' || turno === 'noche') return null;  /* solo fines de semana y feriados */
+  if (turno === 'mediodía') return 'semana_m';
+  return dow === 5 ? 'fds' : 'semana_t';                      /* viernes tarde = tarifa de fin de semana */
+}
+var NOMBRE_TARIFA = { fds: 'viernes tarde, sábado, domingo o feriado', semana_t: 'lunes a jueves por la tarde', semana_m: 'promo mediodía o turno mañana (2 h)' };
+
+/* =====================================================================
+   VIDEOS · no descargan nada hasta que tocan play
+   ===================================================================== */
+document.querySelectorAll('.vid[data-click]').forEach(function(box){
+  var v = box.querySelector('video'), p = box.querySelector('.play');
+  p.addEventListener('click', function(){ v.controls = true; p.hidden = true; v.play(); });
+});
+document.addEventListener('play', function(e){
+  if (e.target.muted) return; /* el adelanto mudo del hero no pausa a nadie */
+  document.querySelectorAll('video').forEach(function(o){ if (o !== e.target && !o.paused && !(o.muted && o.loop)) o.pause(); });
+}, true);
+
+/* Recorrido del hero: el botón pasa del adelanto mudo al video completo con sonido */
+(function(){
+  var box = document.getElementById('recorrido'), v = box.querySelector('video'), b = box.querySelector('.completo');
+  b.addEventListener('click', function(){
+    v.src = 'video/recorrido.mp4'; v.loop = false; v.muted = false; v.controls = true; b.hidden = true;
+    v.play().catch(function(){});
+  });
+})();
+
+/* barra fija en celular: aparece después del hero (y el aviso de cuotas sube para no taparla) */
+var barra = document.getElementById('barra-cta');
+new IntersectionObserver(function(e){ barra.classList.toggle('ver', !e[0].isIntersecting); document.body.classList.toggle('con-barra', !e[0].isIntersecting); }).observe(document.getElementById('hero'));
+
+/* Aviso flotante de cuotas: entra al segundo, se esconde mientras se ve la sección de pagos, y se puede cerrar. */
+(function(){
+  var av = document.getElementById('aviso-cuotas');
+  if (sessionStorage.getItem('zn_aviso_cerrado')) { av.remove(); return; }
+  setTimeout(function(){ av.classList.add('ver'); setTimeout(function(){ av.classList.add('latido'); }, 700); }, 1000);
+  new IntersectionObserver(function(e){ av.classList.toggle('oculto', e[0].isIntersecting); }, { threshold: .25 }).observe(document.getElementById('pagos'));
+  av.querySelector('a').addEventListener('click', function(){ enviarAPlanilla({ accion: 'evento', e: 'aviso_cuotas' }); });
+  av.querySelector('.ac-x').addEventListener('click', function(){ sessionStorage.setItem('zn_aviso_cerrado', '1'); av.classList.remove('ver'); setTimeout(function(){ av.remove(); }, 400); });
+})();
+
+/* =====================================================================
+   MEDICIÓN: atribución + embudo + píxel
+   ===================================================================== */
+var qs = new URLSearchParams(location.search);
+var ATRIB = {
+  utm_source: qs.get('utm_source') || '', utm_campaign: qs.get('utm_campaign') || '',
+  utm_adset: qs.get('utm_adset') || qs.get('utm_term') || '', utm_ad: qs.get('utm_ad') || qs.get('utm_content') || ''
+};
+function leerCookie(n){ var m = document.cookie.match('(^|;)\\s*' + n + '=([^;]*)'); return m ? decodeURIComponent(m[2]) : ''; }
+function nuevoId(){ return (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)); }
+/* Embudo propio del panel: cuenta pasos sin datos personales. */
+var EMBUDO = { CalificadorVisto: 'cal_visto', CalificadorIniciado: 'cal_iniciado', PrecioVisto: 'precio_visto', CalificadorCompleto: 'cal_completo', Contact: 'whatsapp' };
+var UNA_VEZ = { cal_visto: 1, cal_iniciado: 1, precio_visto: 1 };
+function evento(nombre, datos, eventId){
+  var paso = EMBUDO[nombre];
+  if (paso && !(UNA_VEZ[paso] && sessionStorage.getItem('zn_' + paso))) { if (UNA_VEZ[paso]) sessionStorage.setItem('zn_' + paso, '1'); enviarAPlanilla({ accion: 'evento', e: paso }); }
+  if (!window.fbq) return;
+  try {
+    var tipo = (nombre === 'Lead' || nombre === 'Contact') ? 'track' : 'trackCustom';
+    if (eventId) fbq(tipo, nombre, datos || {}, { eventID: eventId }); else fbq(tipo, nombre, datos || {});
+  } catch(err){}
+}
+if (!sessionStorage.getItem('zn_visita')) { sessionStorage.setItem('zn_visita', '1'); enviarAPlanilla({ accion: 'evento', e: 'visita' }); }
+
+/* =====================================================================
+   CALIFICADOR
+   ===================================================================== */
+var dlg = document.getElementById('cal'), form = document.getElementById('cal-form');
+var pasos = form.querySelectorAll('.paso'), barraCal = form.querySelectorAll('.cal-barra span');
+var paso = 1, origen = '', iniciado = false, cotizacion = null;
+
+function valor(n){ var el = form.elements[n]; return el ? (el.value || '').trim() : ''; }
+function mostrarPaso(n){
+  paso = n;
+  pasos.forEach(function(p){ p.hidden = Number(p.dataset.paso) !== n; });
+  barraCal.forEach(function(b, i){ b.classList.toggle('on', i < n); });
+  form.querySelectorAll('[data-res]').forEach(function(r){ r.hidden = true; });
+  form.querySelector('.cal-barra').hidden = false;
+  form.querySelectorAll('.cal-error').forEach(function(e){ e.textContent = ''; });
+  if (n === 3) mostrarBase();
+  if (n === 4) { cotizar(); evento('PrecioVisto', { content_name: origen, tarifa: cotizacion.tarifa || '' }); }
+  dlg.scrollTop = 0;
+}
+function abrir(o){
+  origen = o || ''; iniciado = false; form.reset(); setContador('ninos', 20); setContador('adultos', 15);
+  calReset();
+  actualizarTipo(); mostrarPaso(1);
+  document.querySelectorAll('video').forEach(function(v){ if (!v.muted) v.pause(); });
+  if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+  evento('CalificadorVisto', { content_name: origen });
+}
+function cerrar(){ if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
+document.querySelectorAll('[data-cal]').forEach(function(el){ el.addEventListener('click', function(e){ e.preventDefault(); abrir(el.dataset.cal); }); });
+form.querySelectorAll('[data-cerrar]').forEach(function(b){ b.addEventListener('click', cerrar); });
+dlg.addEventListener('click', function(e){ if (e.target === dlg) cerrar(); });
+form.addEventListener('change', function(){ if (!iniciado) { iniciado = true; evento('CalificadorIniciado', { content_name: origen }); } });
+
+/* Paso 1: la edad solo se pide para cumpleaños */
+function actualizarTipo(){
+  var t = valor('tipo_evento');
+  document.getElementById('campo-edad').hidden = t !== 'cumpleaños';
+  document.getElementById('campo-homenajeado').hidden = t === 'egresaditos';
+  document.getElementById('lbl-ninos').textContent = t === 'egresaditos' ? 'Egresaditos' : 'Chicos';
+}
+form.querySelectorAll('input[name="tipo_evento"]').forEach(function(r){ r.addEventListener('change', actualizarTipo); });
+
+/* Paso 2: calendario propio (día/mes en español). Desde mañana hasta un año. Hasta 3 fechas, en el orden en que se tocan. */
+var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+var calElegidas = [], calMes = null;
+var calHoy = new Date(), calMin = new Date(calHoy.getFullYear(), calHoy.getMonth(), calHoy.getDate() + 1), calMax = new Date(calHoy.getFullYear() + 1, calHoy.getMonth(), calHoy.getDate());
+function iso(d){ return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function calPintar(){
+  var g = document.getElementById('cal-grilla'), y = calMes.getFullYear(), m = calMes.getMonth();
+  document.getElementById('cal-mes-titulo').textContent = MESES[m] + ' ' + y;
+  form.querySelector('[data-mes="-1"]').disabled = y === calMin.getFullYear() && m === calMin.getMonth();
+  form.querySelector('[data-mes="1"]').disabled = y === calMax.getFullYear() && m === calMax.getMonth();
+  var html = '', vacios = (new Date(y, m, 1).getDay() + 6) % 7, dias = new Date(y, m + 1, 0).getDate();
+  for (var k = 0; k < vacios; k++) html += '<span></span>';
+  for (var dd = 1; dd <= dias; dd++) {
+    var f = new Date(y, m, dd), id = iso(f), pos = calElegidas.indexOf(id), dow = f.getDay();
+    var off = f < calMin || f > calMax;
+    html += '<button type="button" data-f="' + id + '"' + (off ? ' disabled' : '') + ' class="' + (dow === 0 || dow === 6 ? 'finde ' : '') + (pos > -1 ? 'sel' : '') + '"' +
+      ' aria-label="' + DIAS[dow] + ' ' + dd + ' de ' + MESES[m] + (pos > -1 ? ', opción ' + (pos + 1) : '') + '" aria-pressed="' + (pos > -1) + '">' + dd + (pos > -1 ? '<i>' + (pos + 1) + '</i>' : '') + '</button>';
+  }
+  g.innerHTML = html;
+  var el = document.getElementById('elegidas');
+  el.innerHTML = calElegidas.length ? calElegidas.map(function(id, n){ return '<button type="button" data-quitar="' + id + '" aria-label="Sacar ' + fechaCorta(leerFecha(id)) + '"><b>' + (n + 1) + 'ª</b> ' + fechaCorta(leerFecha(id)) + ' ✕</button>'; }).join('')
+    : '<span class="vacio">Todavía no elegiste fechas.</span>';
+  ['fecha_1','fecha_2','fecha_3'].forEach(function(n, k){ form.elements[n].value = calElegidas[k] || ''; });
+}
+function calReset(){ calElegidas = []; calMes = new Date(calMin.getFullYear(), calMin.getMonth(), 1); calPintar(); }
+document.getElementById('cal-grilla').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-f]'); if (!b || b.disabled) return;
+  var id = b.dataset.f, pos = calElegidas.indexOf(id), err = form.querySelector('[data-paso="2"] .cal-error');
+  if (pos > -1) calElegidas.splice(pos, 1);
+  else if (calElegidas.length >= 3) { err.textContent = 'Ya elegiste 3 fechas. Tocá una para sacarla.'; return; }
+  else calElegidas.push(id);
+  err.textContent = ''; calPintar(); form.dispatchEvent(new Event('change'));
+});
+document.getElementById('elegidas').addEventListener('click', function(e){
+  var b = e.target.closest('[data-quitar]'); if (!b) return;
+  calElegidas.splice(calElegidas.indexOf(b.dataset.quitar), 1); calPintar();
+});
+form.querySelectorAll('[data-mes]').forEach(function(b){ b.addEventListener('click', function(){ calMes = new Date(calMes.getFullYear(), calMes.getMonth() + Number(b.dataset.mes), 1); calPintar(); }); });
+calReset();
+
+/* Paso 3: contadores */
+function setContador(campo, v){
+  v = Math.max(0, Math.min(120, v));
+  form.elements[campo].value = v;
+  form.querySelector('[data-campo="' + campo + '"] output').textContent = v;
+  if (paso === 3) mostrarBase();
+}
+form.querySelectorAll('.contador').forEach(function(c){
+  c.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click', function(){ var campo = c.dataset.campo; setContador(campo, Number(valor(campo)) + Number(b.dataset.d) * (Number(valor(campo)) >= 30 ? 5 : 1)); });
+  });
+});
+function mostrarBase(){
+  var n = Number(valor('ninos')), a = Number(valor('adultos')), out = document.getElementById('base-info');
+  if (valor('tipo_evento') === 'egresaditos') { out.textContent = 'Incluye 2 adultos por egresadito. Mínimo ' + EGRESADITOS.minimo + ' egresaditos.'; return; }
+  if (n + a > CAPACIDAD) out.textContent = 'Son ' + (n + a) + ' personas: el salón tiene capacidad para ' + CAPACIDAD + '.';
+  else if (entraEnBase(n, a)) out.textContent = '✓ Entra en el paquete base.';
+  else out.textContent = 'Supera el paquete base (30 chicos y 20 adultos, o 15 y 35): se suma un adicional por persona.';
+}
+
+function validar(n){
+  var p = form.querySelector('[data-paso="' + n + '"]'), err = p.querySelector('.cal-error'), msg = '';
+  if (n === 1) { if (!valor('tipo_evento')) msg = 'Elegí qué festejan.'; else if (valor('tipo_evento') === 'cumpleaños' && !valor('edad_cumple')) msg = 'Elegí cuántos años cumple.'; }
+  if (n === 2) {
+    var d = leerFecha(valor('fecha_1'));
+    if (!d) msg = 'Tocá al menos una fecha posible en el calendario.';
+    else if (!valor('turno')) msg = 'Elegí un turno.';
+    else if (valor('tipo_evento') !== 'egresaditos' && !tarifa(d, valor('turno'))) msg = 'Los turnos de mañana y de noche son solo sábados, domingos y feriados. Elegí mediodía o tarde, o cambiá la fecha.';
+  }
+  if (n === 3) { if (Number(valor('ninos')) < 1) msg = 'Poné cuántos chicos calculás.'; }
+  if (n === 4) {
+    if (!valor('etapa')) msg = 'Contanos en qué etapa estás.';
+    else if (!valor('nombre')) msg = 'Escribí tu nombre.';
+    else if (valor('telefono').replace(/\D/g, '').length < 8) msg = 'Revisá tu número de WhatsApp.';
+  }
+  err.textContent = msg; return !msg;
+}
+form.querySelectorAll('[data-sig]').forEach(function(b){ b.addEventListener('click', function(){
+  if (!validar(paso)) return;
+  var m = (paso === 1 || paso === 3) ? corteTemprano() : ''; /* cortes duros antes de cotizar */
+  if (m) mostrarCorte(m); else mostrarPaso(paso + 1);
+}); });
+form.querySelectorAll('[data-ant]').forEach(function(b){ b.addEventListener('click', function(){ mostrarPaso(paso - 1); }); });
+
+/* Paso 4: la cotización */
+function cotizar(){
+  var tipo = valor('tipo_evento'), d = leerFecha(valor('fecha_1')), turno = valor('turno');
+  var n = Number(valor('ninos')), a = Number(valor('adultos')), box = document.getElementById('precio');
+  var c = { tipo: tipo, tarifa: '', total: 0, sena: 0, base: true, temporada: '' };
+  var html = '';
+  if (tipo === 'egresaditos') {
+    var cant = Math.max(EGRESADITOS.minimo, n);
+    c.total = cant * EGRESADITOS.porEgresadito; c.sena = Math.round(c.total * EGRESADITOS.senaPct); c.tarifa = 'egresaditos';
+    html = '<div class="et">Tu egresaditos · ' + cant + ' egresaditos</div><div class="monto">' + fmt(c.total) + '</div>' +
+      '<p class="det">' + fmt(EGRESADITOS.porEgresadito) + ' por egresadito, con 2 adultos incluidos. 3 horas de festejo.</p>' +
+      '<div class="sena"><span>Seña (50%) para reservar</span><b>' + fmt(c.sena) + '</b></div>';
+  } else {
+    var t = TEMPORADAS[d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2)];
+    c.tarifa = tarifa(d, turno); c.base = entraEnBase(n, a);
+    if (t) {
+      c.total = t[c.tarifa]; c.sena = SENA; c.temporada = t.label;
+      html = '<div class="et">Tu festejo · ' + fechaCorta(d) + ' · ' + turno + '</div><div class="monto">' + fmt(c.total) + '</div>' +
+        '<p class="det">Paquete base en efectivo, ' + t.label + ', tarifa ' + NOMBRE_TARIFA[c.tarifa] + '.</p>' +
+        '<div class="sena"><span>Seña para reservar y <b>congelar el precio</b></span><b>' + fmt(SENA) + '</b></div>' +
+        '<div class="sena" style="border-top:0;margin-top:0;padding-top:8px"><span>El resto (' + fmt(c.total - SENA) + '), <b>en las cuotas que quieras, sin tarjeta</b></span><b style="white-space:nowrap">ej.: 2 × ' + fmt(Math.round((c.total - SENA) / 2)) + '</b></div>';
+    } else {
+      html = '<div class="et">Tu festejo · ' + fechaCorta(d) + ' · ' + turno + '</div><div class="monto" style="font-size:30px">Valor a confirmar</div>' +
+        '<p class="det">Todavía no tenemos publicados los valores para esa fecha. Te los pasamos por WhatsApp.</p>' +
+        '<div class="sena"><span>Seña para reservar y <b>congelar el precio</b></span><b>' + fmt(SENA) + '</b></div>' +
+        '<div class="sena" style="border-top:0;margin-top:0;padding-top:8px"><span>Después, el resto</span><b>en cuotas, sin tarjeta</b></div>';
+    }
+    html += '<ul><li>2 h 30 de festejo con todo incluido, Juego del Aljibe y cartas.</li>' +
+      (c.base ? '<li>' + n + ' chicos y ' + a + ' adultos: entra en el paquete base.</li>' : '<li>' + n + ' chicos y ' + a + ' adultos: se suma un adicional por persona que te confirmamos.</li>') +
+      '<li>Si la fecha es feriado, la tarifa puede cambiar.</li></ul>';
+  }
+  box.innerHTML = html; cotizacion = c;
+}
+
+function calcularMotivo(){
+  if (valor('tipo_evento') === 'cumpleaños' && valor('edad_cumple') === '13+') return 'edad fuera de rango';
+  var total = valor('tipo_evento') === 'egresaditos' ? Number(valor('ninos')) * 3 : Number(valor('ninos')) + Number(valor('adultos'));
+  if (total > CAPACIDAD) return 'supera capacidad';
+  if (valor('etapa') === 'recién averiguo') return 'solo averiguando';
+  return 'calificado';
+}
+/* Cortes duros: no tiene sentido cotizar lo que no se puede hacer. */
+function corteTemprano(){
+  var m = calcularMotivo(); return MENSAJES_NO[m] ? m : '';
+}
+function mostrarCorte(m){
+  enviarAPlanilla({ accion: 'evento', e: 'corte_' + m.replace(/ /g, '_') });
+  evento('CalificadorCompleto', { motivo: m, content_name: origen });
+  form.querySelector('.cal-barra').hidden = true;
+  pasos.forEach(function(p){ p.hidden = true; });
+  form.querySelector('[data-res="no"] [data-motivo]').textContent = MENSAJES_NO[m];
+  form.querySelector('[data-res="no"]').hidden = false;
+}
+
+form.addEventListener('submit', function(e){
+  e.preventDefault();
+  if (!validar(4)) return;
+  var motivo = calcularMotivo();
+  var fechas = ['fecha_1','fecha_2','fecha_3'].map(function(n){ return leerFecha(valor(n)); }).filter(Boolean);
+  var lead = {
+    nombre: valor('nombre'), telefono: valor('telefono'),
+    tipo_evento: valor('tipo_evento'), edad_cumple: valor('edad_cumple'), homenajeado: valor('homenajeado'),
+    fecha_1: valor('fecha_1'), fecha_2: valor('fecha_2'), fecha_3: valor('fecha_3'), turno: valor('turno'),
+    ninos: Number(valor('ninos')), adultos: Number(valor('adultos')), entra_en_base: cotizacion.base,
+    tarifa: cotizacion.tarifa, precio_estimado: cotizacion.total, sena: cotizacion.sena,
+    etapa: valor('etapa'), motivo: motivo, cta: origen,
+    utm_source: ATRIB.utm_source, utm_campaign: ATRIB.utm_campaign, utm_adset: ATRIB.utm_adset, utm_ad: ATRIB.utm_ad,
+    fbp: leerCookie('_fbp'), fbc: leerCookie('_fbc') || (qs.get('fbclid') ? 'fb.1.' + Date.now() + '.' + qs.get('fbclid') : ''),
+    event_id: nuevoId(), fuente: 'landing', status: 'nuevo', creado: new Date().toISOString()
+  };
+  /* Guardar en la base del panel (y CAPI desde el servidor). Si falla, la persona igual sigue al WhatsApp. */
+  enviarAPlanilla(Object.assign({ accion: 'lead', url: location.href, ua: navigator.userAgent, web: valor('web') }, lead));
+  evento('CalificadorCompleto', { motivo: motivo, etapa: lead.etapa, content_name: origen });
+  /* Lead (lo que optimiza Meta) solo para quien está decidiendo; el que "recién averigua" va igual al WhatsApp. */
+  if (motivo === 'calificado') evento('Lead', { content_name: origen, etapa: lead.etapa, value: lead.precio_estimado || undefined, currency: 'ARS' }, lead.event_id);
+
+  /* Mensaje de WhatsApp, ya armado */
+  var quien = lead.tipo_evento === 'cumpleaños'
+    ? 'el cumple ' + (lead.edad_cumple === '1' ? 'de 1 año' : 'de ' + lead.edad_cumple + ' años') + (lead.homenajeado ? ' de ' + lead.homenajeado : '')
+    : lead.tipo_evento === 'egresaditos' ? 'un egresaditos' : 'un ' + lead.tipo_evento + (lead.homenajeado ? ' de ' + lead.homenajeado : '');
+  var texto = '¡Hola! Soy ' + lead.nombre + '. Quiero festejar ' + quien + ' en Zorro 🦊\n' +
+    '📅 Fechas posibles: ' + fechas.map(fechaCorta).join(' / ') + ' (turno ' + lead.turno + ')\n' +
+    '👧 ' + lead.ninos + (lead.tipo_evento === 'egresaditos' ? ' egresaditos' : ' chicos y ' + lead.adultos + ' adultos') + '\n' +
+    (lead.precio_estimado ? '💰 En la web me dio ' + fmt(lead.precio_estimado) + '\n' : '') +
+    '¿Tienen alguna de esas fechas libre?';
+
+  form.querySelector('.cal-barra').hidden = true;
+  pasos.forEach(function(p){ p.hidden = true; });
+  var ok = form.querySelector('[data-res="ok"]');
+  ok.querySelector('[data-nombre]').textContent = lead.nombre;
+  ok.hidden = false;
+  var a = document.getElementById('cal-wa');
+  var celular = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent), msg = encodeURIComponent(texto);
+  if (celular) { a.href = 'https://api.whatsapp.com/send?phone=' + WA_NUMERO + '&text=' + msg; /* wa.me rompe los emojis al redirigir */ a.removeAttribute('target'); }
+  else { a.href = 'https://web.whatsapp.com/send?phone=' + WA_NUMERO + '&text=' + msg; a.target = '_blank'; }
+  var contactado = false;
+  function contacto(){ if (!contactado) { contactado = true; evento('Contact', { content_name: origen }); } }
+  a.onclick = contacto;
+  contacto();
+  if (celular) setTimeout(function(){ location.href = a.href; }, 600);
+  else window.open(a.href, '_blank', 'noopener');
+});
+</script>
+</body>
+</html>
