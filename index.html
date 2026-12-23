@@ -201,11 +201,16 @@ p,li,figcaption,summary{text-wrap:pretty}
 .pista::-webkit-scrollbar{display:none}
 .pista li{flex:0 0 calc((100% - 32px)/3);scroll-snap-align:start;background:var(--blanco);border-radius:var(--radio);box-shadow:0 4px 12px rgba(0,60,66,.09);padding:20px 22px;display:flex;flex-direction:column;gap:8px}
 .pista p{margin:0;font-size:16px;line-height:1.5;text-wrap:pretty}
-.pista li{min-height:278px}
+.pista li{min-height:314px}
 .pista .texto{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden;white-space:pre-line}
+.pista{align-items:flex-start}
+.pista .abierta .texto{display:block;overflow:visible}
+.pista .mas{align-self:flex-start;border:0;background:var(--petroleo-suave);color:var(--petroleo-osc);font:800 14px var(--texto);border-radius:999px;padding:8px 16px;cursor:pointer}
+.pista .mas:focus-visible{outline:3px solid var(--naranja);outline-offset:2px}
 .pista .leer{color:var(--petroleo);font-weight:700;font-size:14px}
 .pista .autor{margin-top:auto;color:var(--gris);font-size:14px}
 .pista .autor a{color:var(--petroleo-osc);font-weight:800;font-size:16px;text-decoration:none}
+.pista .autor .leer{display:inline-block;margin-top:4px;color:var(--gris);font-weight:700;font-size:13px;text-decoration:underline}
 .pista .espera{opacity:.55}
 .pausa{border:0;background:none;color:var(--gris);font:700 14px var(--texto);cursor:pointer;padding:8px 0}
 @media (max-width:900px){.pista li{flex-basis:calc((100% - 16px)/2)}}
@@ -1051,11 +1056,39 @@ var GOOGLE = { clave: 'AIzaSyDw4Vxcjx1aZmePzRHxChQL-KjFda_5tL8', lugar: 'ChIJlyi
       var li = el('li'), e = el('div', 'estrellas', '★★★★★'), quien = r.authorAttribution || {}, autor = el('div', 'autor');
       e.setAttribute('role', 'img'); e.setAttribute('aria-label', '5 estrellas');
       autor.append(link('', quien.displayName || 'Usuario de Google', quien.uri), el('div', '', r.relativePublishTimeDescription));
-      li.append(e, el('p', 'texto', (r.originalText || r.text).text), link('leer', 'Leer en Google Maps', r.googleMapsUri), autor);
+      var texto = el('p', 'texto', (r.originalText || r.text).text), mas = el('button', 'mas', 'Ver más');
+      mas.type = 'button'; mas.setAttribute('aria-expanded', 'false'); mas.setAttribute('aria-label', 'Ver más de la reseña de ' + (quien.displayName || 'Google'));
+      mas.addEventListener('click', function(){ abrir(li, !li.classList.contains('abierta')); });
+      autor.append(link('leer', 'Ver en Google Maps', r.googleMapsUri));
+      li.append(e, texto, mas, autor);
       pista.appendChild(li);
     });
+    cortes();
+    addEventListener('resize', cortes);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(cortes);
     boton.style.visibility = '';
     pasar();
+  }
+
+  /* Abre una reseña en su lugar y cierra la que estuviera abierta. Mientras hay una abierta, no pasan solas. */
+  function abrir(li, si){
+    [].forEach.call(pista.children, function(o){
+      var a = o === li && si, m = o.querySelector('.mas');
+      o.classList.toggle('abierta', a);
+      m.textContent = a ? 'Ver menos' : 'Ver más';
+      m.setAttribute('aria-expanded', a ? 'true' : 'false');
+      m.setAttribute('aria-label', m.textContent + ' de la reseña de ' + o.querySelector('.autor a').textContent);
+    });
+    ultimo = Date.now();
+    if (si) li.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+  }
+  /* El botón aparece solo si el texto quedó cortado */
+  function cortes(){
+    [].forEach.call(pista.children, function(o){
+      if (o.classList.contains('abierta')) return;
+      var t = o.querySelector('.texto');
+      o.querySelector('.mas').hidden = t.scrollHeight <= t.clientHeight + 2;
+    });
   }
 
   document.addEventListener('zn-humano', function(){
@@ -1073,7 +1106,7 @@ var GOOGLE = { clave: 'AIzaSyDw4Vxcjx1aZmePzRHxChQL-KjFda_5tL8', lugar: 'ChIJlyi
     ['touchstart', 'touchmove', 'wheel', 'keydown', 'focusin'].forEach(function(g){ pista.addEventListener(g, function(){ ultimo = Date.now(); }, { passive: true }); });
     if (window.IntersectionObserver) new IntersectionObserver(function(e){ visible = e[0].isIntersecting; }, { threshold: .4 }).observe(pista);
     setInterval(function(){
-      if (parada || encima || !visible || document.hidden || Date.now() - ultimo < 6000) return;
+      if (parada || encima || pista.querySelector('.abierta') || !visible || document.hidden || Date.now() - ultimo < 6000) return;
       var paso = pista.children[0].offsetWidth + 16, fin = pista.scrollWidth - pista.clientWidth;
       pista.scrollTo({ left: pista.scrollLeft >= fin - 8 ? 0 : pista.scrollLeft + paso, behavior: 'smooth' });
     }, 4500);
