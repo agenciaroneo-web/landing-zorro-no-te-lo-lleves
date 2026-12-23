@@ -188,6 +188,29 @@ p,li,figcaption,summary{text-wrap:pretty}
 .pasos-aljibe span{color:var(--gris)}
 .nota{background:var(--petroleo-suave);border-radius:16px;padding:14px 18px;font-size:15px;color:var(--petroleo-osc);margin-top:10px}
 
+/* Reseñas de Google: franja corta que pasa sola */
+.resenas{padding:22px 0 0}
+.resenas-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.nota-google{display:flex;align-items:center;gap:12px}
+.nota-google b{font:800 44px/1 var(--titulos);color:var(--petroleo-osc)}
+.nota-google small{display:block;font-size:15px;color:var(--gris);font-weight:700}
+.estrellas{color:#F5A400;letter-spacing:2px;font-size:19px;line-height:1.2}
+.estrellas .parcial{background:linear-gradient(90deg,#F5A400 56%,#D9D6CC 56%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.resenas-top a{color:var(--petroleo);font-weight:800;font-size:15px}
+.pista{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 2px 18px;margin:0;list-style:none}
+.pista::-webkit-scrollbar{display:none}
+.pista li{flex:0 0 calc((100% - 32px)/3);scroll-snap-align:start;background:var(--blanco);border-radius:var(--radio);box-shadow:0 4px 12px rgba(0,60,66,.09);padding:20px 22px;display:flex;flex-direction:column;gap:8px}
+.pista p{margin:0;font-size:16px;line-height:1.5;text-wrap:pretty}
+.pista li{min-height:278px}
+.pista .texto{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden;white-space:pre-line}
+.pista .leer{color:var(--petroleo);font-weight:700;font-size:14px}
+.pista .autor{margin-top:auto;color:var(--gris);font-size:14px}
+.pista .autor a{color:var(--petroleo-osc);font-weight:800;font-size:16px;text-decoration:none}
+.pista .espera{opacity:.55}
+.pausa{border:0;background:none;color:var(--gris);font:700 14px var(--texto);cursor:pointer;padding:8px 0}
+@media (max-width:900px){.pista li{flex-basis:calc((100% - 16px)/2)}}
+@media (max-width:620px){.pista li{flex-basis:88%}.nota-google b{font-size:38px}}
+
 /* Aljibe: cartas que se dan vuelta */
 .cartas{margin-top:46px;text-align:center}
 .cartas h3{margin:0;font:800 26px/1.2 var(--titulos);color:var(--petroleo-osc);text-wrap:balance}
@@ -459,6 +482,18 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
       <li>🗝️ El Juego del Aljibe</li>
       <li>☔ Bajo techo y climatizado</li>
     </ul>
+  </div>
+</section>
+
+<!-- Reseñas de Google: vienen en vivo de la ficha (Places API). Si Google no responde, quedan el puntaje y el link. -->
+<section class="resenas" id="resenas" aria-label="Reseñas de Google">
+  <div class="wrap">
+    <div class="resenas-top">
+      <div class="nota-google"><b id="g-nota">4,7</b><div><div class="estrellas" id="g-estrellas" role="img" aria-label="4,7 de 5 estrellas">★★★★<span class="parcial">★</span></div><small><span id="g-total">1.656</span> opiniones en Google Maps</small></div></div>
+      <a href="https://www.google.com/maps/search/?api=1&amp;query=ZORRO%2C%20NO%20TE%20LO%20LLEVES%21%20Av.%20Triunvirato%203662" target="_blank" rel="noopener">Ver todas en Google →</a>
+    </div>
+    <ul class="pista" tabindex="0" aria-label="Reseñas de 5 estrellas"><li class="espera"></li><li class="espera"></li><li class="espera"></li></ul>
+    <button class="pausa" type="button" style="visibility:hidden">⏸ Pausar</button>
   </div>
 </section>
 
@@ -992,6 +1027,59 @@ document.addEventListener('play', function(e){
 
 /* barra fija en celular: aparece después del hero (y el aviso de cuotas sube para no taparla) */
 var barra = document.getElementById('barra-cta');
+/* Reseñas de Google en vivo. La clave es pública a propósito: solo sirve desde este dominio y solo para Places.
+   Se consulta una vez por visita, recién cuando hay una persona (los robots no gastan consultas). */
+var GOOGLE = { clave: 'AIzaSyDw4Vxcjx1aZmePzRHxChQL-KjFda_5tL8', lugar: 'ChIJlyiyjXK2vJURjKUVy-2hxqs' };
+(function(){
+  var sec = document.getElementById('resenas'), pista = sec.querySelector('.pista'), boton = sec.querySelector('.pausa');
+  var parada = matchMedia('(prefers-reduced-motion:reduce)').matches, encima = false, visible = false, ultimo = 0;
+  function el(tag, clase, texto){ var e = document.createElement(tag); if (clase) e.className = clase; if (texto) e.textContent = texto; return e; }
+  function link(clase, texto, url){ var a = el('a', clase, texto); if (/^https:\/\//.test(url || '')) a.href = url; a.target = '_blank'; a.rel = 'noopener'; return a; }
+  function sinTextos(){ pista.hidden = true; pista.style.display = 'none'; boton.style.display = 'none'; }
+
+  function mostrar(d){
+    if (d.rating) {
+      var nota = d.rating.toFixed(1).replace('.', ',');
+      document.getElementById('g-nota').textContent = nota;
+      document.getElementById('g-estrellas').setAttribute('aria-label', nota + ' de 5 estrellas');
+    }
+    if (d.userRatingCount) document.getElementById('g-total').textContent = String(d.userRatingCount).replace(/\B(?=(\d{3})+$)/g, '.');
+    var lista = (d.reviews || []).filter(function(r){ return r.rating === 5 && (r.originalText || r.text); });
+    if (!lista.length) return sinTextos();
+    pista.textContent = '';
+    lista.forEach(function(r){
+      var li = el('li'), e = el('div', 'estrellas', '★★★★★'), quien = r.authorAttribution || {}, autor = el('div', 'autor');
+      e.setAttribute('role', 'img'); e.setAttribute('aria-label', '5 estrellas');
+      autor.append(link('', quien.displayName || 'Usuario de Google', quien.uri), el('div', '', r.relativePublishTimeDescription));
+      li.append(e, el('p', 'texto', (r.originalText || r.text).text), link('leer', 'Leer en Google Maps', r.googleMapsUri), autor);
+      pista.appendChild(li);
+    });
+    boton.style.visibility = '';
+    pasar();
+  }
+
+  document.addEventListener('zn-humano', function(){
+    fetch('https://places.googleapis.com/v1/places/' + GOOGLE.lugar + '?languageCode=es-419', {
+      headers: { 'X-Goog-Api-Key': GOOGLE.clave, 'X-Goog-FieldMask': 'rating,userRatingCount,reviews' }
+    }).then(function(r){ if (!r.ok) throw r.status; return r.json(); }).then(mostrar).catch(sinTextos);
+  }, { once: true });
+
+  function pasar(){
+    function rotulo(){ boton.textContent = parada ? '▶ Que pasen solas' : '⏸ Pausar'; }
+    rotulo();
+    boton.addEventListener('click', function(){ parada = !parada; rotulo(); });
+    pista.addEventListener('pointerenter', function(e){ if (e.pointerType === 'mouse') encima = true; });
+    pista.addEventListener('pointerleave', function(){ encima = false; });
+    ['touchstart', 'touchmove', 'wheel', 'keydown', 'focusin'].forEach(function(g){ pista.addEventListener(g, function(){ ultimo = Date.now(); }, { passive: true }); });
+    if (window.IntersectionObserver) new IntersectionObserver(function(e){ visible = e[0].isIntersecting; }, { threshold: .4 }).observe(pista);
+    setInterval(function(){
+      if (parada || encima || !visible || document.hidden || Date.now() - ultimo < 6000) return;
+      var paso = pista.children[0].offsetWidth + 16, fin = pista.scrollWidth - pista.clientWidth;
+      pista.scrollTo({ left: pista.scrollLeft >= fin - 8 ? 0 : pista.scrollLeft + paso, behavior: 'smooth' });
+    }, 4500);
+  }
+})();
+
 /* Cartas del Aljibe: llegan boca abajo y se dan vuelta solas, una por una, cuando se ven. Después, al toque. */
 (function(){
   var cartas = [].slice.call(document.querySelectorAll('.carta'));
@@ -1055,6 +1143,7 @@ function esHumano(e){
   humano = true;
   GESTOS.forEach(function(g){ removeEventListener(g, esHumano, true); });
   enEspera.splice(0).forEach(contar);
+  document.dispatchEvent(new Event('zn-humano'));
 }
 GESTOS.forEach(function(g){ addEventListener(g, esHumano, { capture: true, passive: true }); });
 function contar(paso){
