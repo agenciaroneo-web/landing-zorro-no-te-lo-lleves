@@ -188,6 +188,20 @@ p,li,figcaption,summary{text-wrap:pretty}
 .pasos-aljibe span{color:var(--gris)}
 .nota{background:var(--petroleo-suave);border-radius:16px;padding:14px 18px;font-size:15px;color:var(--petroleo-osc);margin-top:10px}
 
+/* Aljibe: cartas que se dan vuelta */
+.cartas{margin-top:46px;text-align:center}
+.cartas h3{margin:0;font:800 26px/1.2 var(--titulos);color:var(--petroleo-osc);text-wrap:balance}
+.cartas p{margin:6px 0 0;color:var(--gris)}
+.mano{display:flex;justify-content:center;gap:18px;margin-top:28px}
+.carta{flex:0 1 164px;min-width:0;aspect-ratio:7/12;padding:0;border:0;background:none;cursor:pointer;perspective:900px;transform:translateY(var(--y,0)) rotate(var(--g,0deg));transition:transform .3s;-webkit-tap-highlight-color:transparent}
+.carta:nth-child(1){--g:-5deg;--y:16px}.carta:nth-child(2){--g:-3deg;--y:5px}.carta:nth-child(3){--g:-1deg}.carta:nth-child(4){--g:1deg}.carta:nth-child(5){--g:3deg;--y:5px}.carta:nth-child(6){--g:5deg;--y:16px}
+.carta:focus-visible{outline:3px solid var(--naranja);outline-offset:5px;border-radius:12px}
+.carta>span{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.7,.3,1)}
+.carta img{position:absolute;inset:0;width:100%;height:100%;border-radius:7%/4.1%;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 10px 22px rgba(0,45,50,.28)}
+.carta .dorso{transform:rotateY(180deg)}
+.carta[aria-pressed=true]>span{transform:rotateY(180deg)}
+@media (hover:hover){.carta:hover{transform:translateY(calc(var(--y,0px) - 12px)) rotate(0)}}
+
 /* Salón: grilla */
 .juegos{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:34px}
 .juego figure{margin:0}
@@ -388,6 +402,9 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
   .ac-txt small{font-size:12.5px}
 }
 @media (max-width:620px){
+  .mano{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 14px;max-width:380px;margin-left:auto;margin-right:auto}
+  .carta:nth-child(n){--y:0px}.carta:nth-child(3n+1){--g:-3deg}.carta:nth-child(3n+2){--g:0deg}.carta:nth-child(3n){--g:3deg}
+  .cartas h3{font-size:23px}
   body{font-size:16px}
   .top .btn{display:none}
   .dolores,.filtro ul,.como{grid-template-columns:1fr}
@@ -407,7 +424,7 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
   .cal-body{padding:18px}
   .precio .monto{font-size:38px}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.barra,.aviso-cuotas{transition:none}.aviso-cuotas,.aviso-cuotas::before,.ac-ic,.cuotas-hero,.cuotas-hero span{animation:none!important}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.barra,.aviso-cuotas,.carta,.carta>span{transition:none}.aviso-cuotas,.aviso-cuotas::before,.ac-ic,.cuotas-hero,.cuotas-hero span{animation:none!important}}
 </style>
 </head>
 <body>
@@ -546,6 +563,18 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
         <li><b>Cada invitado se lleva una carta</b><span>Una carta al azar del mazo Guardianes del Bosque, para coleccionar y jugar.</span></li>
       </ol>
       <p class="nota"><span class="fr"><b>¿Querés sumar un momento tipo piñata?</b></span> <span class="fr">Traé caramelos o premios y los sumamos a nuestro arbusto.</span></p>
+    </div>
+  </div>
+  <div class="wrap cartas" id="cartas">
+    <h3>Algunas de las cartas Guardianes del Bosque</h3>
+    <p>Tocalas para darlas vuelta.</p>
+    <div class="mano">
+      <button class="carta" type="button" aria-pressed="false" aria-label="Carta Ardilla: dar vuelta"><span><img src="img/cartas/ardilla.webp" width="420" height="720" loading="lazy" alt=""><img class="dorso" src="img/cartas/dorso.webp" width="420" height="720" loading="lazy" alt=""></span></button>
+      <button class="carta" type="button" aria-pressed="false" aria-label="Carta Nutria: dar vuelta"><span><img src="img/cartas/nutria.webp" width="420" height="720" loading="lazy" alt=""><img class="dorso" src="img/cartas/dorso.webp" width="420" height="720" loading="lazy" alt=""></span></button>
+      <button class="carta" type="button" aria-pressed="false" aria-label="Carta Zorro: dar vuelta"><span><img src="img/cartas/zorro.webp" width="420" height="720" loading="lazy" alt=""><img class="dorso" src="img/cartas/dorso.webp" width="420" height="720" loading="lazy" alt=""></span></button>
+      <button class="carta" type="button" aria-pressed="false" aria-label="Carta Sara: dar vuelta"><span><img src="img/cartas/sara.webp" width="420" height="720" loading="lazy" alt=""><img class="dorso" src="img/cartas/dorso.webp" width="420" height="720" loading="lazy" alt=""></span></button>
+      <button class="carta" type="button" aria-pressed="false" aria-label="Carta Colibrí: dar vuelta"><span><img src="img/cartas/colibri.webp" width="420" height="720" loading="lazy" alt=""><img class="dorso" src="img/cartas/dorso.webp" width="420" height="720" loading="lazy" alt=""></span></button>
+      <button class="carta" type="button" aria-pressed="false" aria-label="Carta Hada del Invierno: dar vuelta"><span><img src="img/cartas/hada-invierno.webp" width="420" height="720" loading="lazy" alt=""><img class="dorso" src="img/cartas/dorso.webp" width="420" height="720" loading="lazy" alt=""></span></button>
     </div>
   </div>
 </section>
@@ -963,6 +992,20 @@ document.addEventListener('play', function(e){
 
 /* barra fija en celular: aparece después del hero (y el aviso de cuotas sube para no taparla) */
 var barra = document.getElementById('barra-cta');
+/* Cartas del Aljibe: llegan boca abajo y se dan vuelta solas, una por una, cuando se ven. Después, al toque. */
+(function(){
+  var cartas = [].slice.call(document.querySelectorAll('.carta'));
+  function dar(c, dorso){ c.setAttribute('aria-pressed', dorso ? 'true' : 'false'); }
+  cartas.forEach(function(c){ c.addEventListener('click', function(){ c.tocada = true; dar(c, c.getAttribute('aria-pressed') !== 'true'); }); });
+  if (!window.IntersectionObserver || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  cartas.forEach(function(c){ dar(c, true); });
+  var ob = new IntersectionObserver(function(e){
+    if (!e[0].isIntersecting) return;
+    ob.disconnect();
+    cartas.forEach(function(c, i){ setTimeout(function(){ if (!c.tocada) dar(c, false); }, 350 + i * 220); });
+  }, { threshold: .35 });
+  ob.observe(document.querySelector('.mano'));
+})();
 new IntersectionObserver(function(e){ barra.classList.toggle('ver', !e[0].isIntersecting); document.body.classList.toggle('con-barra', !e[0].isIntersecting); }).observe(document.getElementById('hero'));
 
 /* Aviso flotante de cuotas: entra al segundo, se esconde mientras se ve la sección de pagos, y se puede cerrar. */
@@ -1003,8 +1046,20 @@ if (qs.get('equipo') === '1' || qs.get('equipo') === '0') {
   qs.delete('equipo');
   history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs : '') + location.hash);
 }
+/* Los robots (por ejemplo, los que revisan los anuncios) abren la página pero no la tocan:
+   los pasos esperan acá hasta el primer gesto de una persona. */
+var humano = false, enEspera = [];
+var GESTOS = ['pointerdown', 'pointermove', 'touchstart', 'wheel', 'keydown'];
+function esHumano(e){
+  if (humano || !e.isTrusted || navigator.webdriver) return;
+  humano = true;
+  GESTOS.forEach(function(g){ removeEventListener(g, esHumano, true); });
+  enEspera.splice(0).forEach(contar);
+}
+GESTOS.forEach(function(g){ addEventListener(g, esHumano, { capture: true, passive: true }); });
 function contar(paso){
   if (guardado('zn_equipo') === '1') return;
+  if (!humano) { if (enEspera.indexOf(paso) < 0) enEspera.push(paso); return; }
   var d = new Date(), dia = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
   if (guardado('zn_c_' + paso) === dia) return;
   guardar('zn_c_' + paso, dia);
