@@ -163,13 +163,13 @@ p,li,figcaption,summary{text-wrap:pretty}
 .dolor h3{margin-bottom:8px}
 .dolor p{color:var(--gris);margin:0}
 .dolor .giro{display:block;margin-top:14px;padding-top:14px;border-top:1px dashed var(--linea);color:var(--petroleo);font-weight:800}
-.filtro{margin-top:34px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.filtro{margin-top:34px}
 .filtro div{border-radius:var(--radio);padding:22px 24px}
 .filtro .si{background:var(--petroleo-suave)}
-.filtro .no{background:var(--naranja-suave)}
 .filtro h3{font-size:19px}
-.filtro ul{margin:0;padding-left:20px;color:var(--gris)}
-.filtro li{margin:4px 0}
+.filtro ul{margin:0;padding:0;list-style:none;color:var(--gris);display:grid;grid-template-columns:repeat(3,1fr);gap:8px 28px}
+.filtro li{position:relative;padding-left:28px;text-wrap:balance}
+.filtro li::before{content:"✓";position:absolute;left:0;color:var(--petroleo);font-weight:800}
 
 /* Clima */
 .clima-datos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:26px 0}
@@ -387,7 +387,7 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
 @media (max-width:620px){
   body{font-size:16px}
   .top .btn{display:none}
-  .dolores,.filtro,.como{grid-template-columns:1fr}
+  .dolores,.filtro ul,.como{grid-template-columns:1fr}
   .clima-datos{grid-template-columns:1fr 1fr 1fr;gap:8px}
   .clima-datos div{padding:12px 6px;font-size:13px}
   .clima-datos b{font-size:24px}
@@ -482,18 +482,11 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
 
     <div class="filtro">
       <div class="si">
-        <h3>Zorro es para vos si…</h3>
+        <h3>Somos para vos si…</h3>
         <ul>
           <li>Querés que el cumple de tu hijo o hija (de 1 a 12 años) sea especial y se recuerde.</li>
           <li>Querés estar presente, no trabajando en el festejo.</li>
           <li>Preferís una sola contratación que resuelva todo.</li>
-        </ul>
-      </div>
-      <div class="no">
-        <h3>Quizás no somos para vos si…</h3>
-        <ul>
-          <li>Buscás el salón más barato de la zona, sin importar qué incluye.</li>
-          <li>Buscás alquilar solo el lugar y organizar todo por tu cuenta.</li>
         </ul>
       </div>
     </div>
