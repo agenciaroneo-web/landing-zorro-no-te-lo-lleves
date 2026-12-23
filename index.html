@@ -13,9 +13,19 @@
 <link rel="icon" href="img/logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://connect.facebook.net">
+<!-- Velocidad: la foto del inicio va primero y las letras no frenan el texto -->
+<link rel="preload" as="image" type="image/webp" href="video/recorrido-hero-cel.webp" media="(max-width:900px)" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" href="video/recorrido-hero.webp" media="(min-width:900.1px)" fetchpriority="high">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
 
 <script>
+/* VERSIÓN COMPACTA (plan B): deja inicio, reseñas, aljibe, salón, qué incluye, pagos, preguntas y cierre.
+   Para activarla para todos: true. Para verla sin activarla: agregar ?corta=1 a la dirección. */
+var VERSION_CORTA = false;
+if (VERSION_CORTA || /[?&]corta=1/.test(location.search)) document.documentElement.classList.add('corta');
+
 /* =====================================================================
    MEDICIÓN · se completa recién en el deploy real (Gótica: la revisión va sin píxel)
    ===================================================================== */
@@ -123,7 +133,8 @@ p,li,figcaption,summary{text-wrap:pretty}
 .hero{background:var(--petroleo);color:#fff;position:relative;overflow:hidden;padding:64px 0 104px;min-height:min(780px,calc(100vh - 68px));display:flex;align-items:center}
 .hero::after{content:"";position:absolute;inset:auto 0 -1px 0;height:46px;background:var(--crema);border-radius:50% 50% 0 0/100% 100% 0 0;z-index:1}
 .hero-video{position:absolute;inset:0}
-.hero-video video{width:100%;height:100%;object-fit:cover}
+.hero-video video,.hero-video picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero-video video{opacity:0;transition:opacity .6s}.hero-video video.corre{opacity:1}
 .hero-video::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,70,78,.95) 0%,rgba(0,70,78,.88) 38%,rgba(0,70,78,.35) 62%,rgba(0,70,78,0) 82%)}
 .hero-txt{position:relative;z-index:1;width:100%}
 .hero-txt > *{max-width:560px}
@@ -453,6 +464,7 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
   .precio .monto{font-size:38px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.barra,.aviso-cuotas,.carta,.carta>span{transition:none}.aviso-cuotas,.aviso-cuotas::before,.ac-ic,.cuotas-hero,.cuotas-hero span{animation:none!important}}
+.corta #dolor,.corta #organizacion,.corta #clima,.corta #familias,.corta #como{display:none}
 </style>
 </head>
 <body>
@@ -469,10 +481,9 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
 <section class="hero" id="hero">
   <!-- Recorrido: corre solo, en silencio y en bucle. El botón abre el video completo con sonido. -->
   <div class="hero-video" id="recorrido">
-    <video poster="video/recorrido-hero.jpg" autoplay muted loop playsinline preload="auto" aria-label="Recorrido por el salón">
-      <source src="video/recorrido-hero-cel.mp4" type="video/mp4" media="(max-width:900px)">
-      <source src="video/recorrido-hero.mp4" type="video/mp4">
-    </video>
+    <picture><source srcset="video/recorrido-hero-cel.webp" type="image/webp" media="(max-width:900px)"><source srcset="video/recorrido-hero.webp" type="image/webp"><img src="video/recorrido-hero.jpg" width="1280" height="720" fetchpriority="high" alt="El frente del salón ZORRO, NO TE LO LLEVES!"></picture>
+    <!-- El video se carga recién cuando la página ya se ve (script "Recorrido del hero") -->
+    <video muted loop playsinline preload="none" aria-label="Recorrido por el salón"></video>
     <a class="cuotas-hero" href="#pagos"><span aria-hidden="true">💳</span>Financialo en cuotas, sin tarjeta →</a>
     <button class="completo" type="button">🔊 Ver el recorrido con sonido</button>
   </div>
@@ -504,7 +515,7 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
 
 <dialog class="vid-dlg" id="recorrido-dlg" aria-label="Recorrido completo por el salón">
   <button class="cal-x" type="button" aria-label="Cerrar el video">×</button>
-  <video poster="video/recorrido.jpg" preload="none" controls playsinline></video>
+  <video preload="none" controls playsinline></video>
 </dialog>
 
 <!-- =================================================== DOLOR -->
@@ -576,7 +587,7 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
     </div>
     <div>
       <div class="vid" data-click>
-        <video src="video/zorro-cafecito.mp4" poster="video/zorro-cafecito.jpg" preload="none" playsinline></video>
+        <video src="video/zorro-cafecito.mp4" data-poster="video/zorro-cafecito.jpg" preload="none" playsinline></video>
         <button class="play" type="button" aria-label="Ver el video del zorro">Mientras tanto, un cafecito</button>
       </div>
     </div>
@@ -588,7 +599,7 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
   <div class="wrap split media-izq">
     <div>
       <div class="vid" data-click>
-        <video src="video/aljibe.mp4" poster="video/aljibe.jpg" preload="none" playsinline></video>
+        <video src="video/aljibe.mp4" data-poster="video/aljibe.jpg" preload="none" playsinline></video>
         <button class="play" type="button" aria-label="Ver el video del Juego del Aljibe">Lucas y Yamila te lo cuentan</button>
       </div>
     </div>
@@ -733,14 +744,14 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
     <div class="pruebas">
       <figure>
         <div class="vid" data-click>
-          <video src="video/ugc-mama.mp4" poster="video/ugc-mama.jpg" preload="none" playsinline></video>
+          <video src="video/ugc-mama.mp4" data-poster="video/ugc-mama.jpg" preload="none" playsinline></video>
           <button class="play" type="button" aria-label="Ver el video de una mamá que festejó en Zorro">Una mamá cuenta su experiencia</button>
         </div>
         <figcaption>Su cumple al aire libre terminó con lluvia. Este año eligió Zorro.</figcaption>
       </figure>
       <figure>
         <div class="vid" data-click>
-          <video src="video/resena-sandra.mp4" poster="video/resena-sandra.jpg" preload="none" playsinline></video>
+          <video src="video/resena-sandra.mp4" data-poster="video/resena-sandra.jpg" preload="none" playsinline></video>
           <button class="play" type="button" aria-label="Ver la reseña de Sandra">La reseña de Sandra</button>
         </div>
         <figcaption>“Excelente todo”: Lucas y Yamila leen la reseña de Sandra</figcaption>
@@ -992,6 +1003,14 @@ var NOMBRE_TARIFA = { fds: 'viernes tarde, sábado, domingo o feriado', semana_t
 /* =====================================================================
    VIDEOS · no descargan nada hasta que tocan play
    ===================================================================== */
+/* Las portadas se bajan recién cuando la persona se acerca */
+(function(){
+  var l = document.querySelectorAll('video[data-poster]');
+  function poner(v){ v.poster = v.dataset.poster; }
+  if (!window.IntersectionObserver) return l.forEach(poner);
+  var o = new IntersectionObserver(function(e){ e.forEach(function(x){ if (x.isIntersecting) { poner(x.target); o.unobserve(x.target); } }); }, { rootMargin: '900px 0px' });
+  l.forEach(function(v){ o.observe(v); });
+})();
 document.querySelectorAll('.vid[data-click]').forEach(function(box){
   var v = box.querySelector('video'), p = box.querySelector('.play');
   p.addEventListener('click', function(){ v.controls = true; p.hidden = true; v.play(); });
@@ -1004,11 +1023,22 @@ document.addEventListener('play', function(e){
 /* Recorrido del hero: corre solo y mudo; el botón abre el video completo con sonido */
 (function(){
   var fondo = document.querySelector('#recorrido video'), d = document.getElementById('recorrido-dlg'), v = d.querySelector('video');
-  function correr(){ if (fondo.paused && !d.open) fondo.play().catch(function(){}); }
+  /* El video espera a que la página esté cargada (o 5 segundos) para no competir con la foto, el texto y el píxel.
+     Con ahorro de datos o conexión muy lenta queda la foto. */
+  var red = navigator.connection || {}, liviano = red.saveData || /2g/.test(red.effectiveType || '');
+  fondo.addEventListener('playing', function(){ fondo.classList.add('corre'); });
+  function correr(){ if (fondo.src && fondo.paused && !d.open) fondo.play().catch(function(){}); }
+  function cargarFondo(){
+    if (fondo.src || liviano) return;
+    fondo.src = matchMedia('(max-width:900px)').matches ? 'video/recorrido-hero-cel.mp4' : 'video/recorrido-hero.mp4';
+    correr();
+  }
+  if (document.readyState === 'complete') cargarFondo(); else window.addEventListener('load', cargarFondo);
+  setTimeout(cargarFondo, 5000);
   /* algunos celulares (ahorro de batería) frenan el arranque automático: probamos de nuevo al primer toque */
-  correr(); ['touchstart', 'click', 'scroll'].forEach(function(t){ window.addEventListener(t, correr, { once: true, passive: true }); });
+  ['touchstart', 'click', 'scroll'].forEach(function(t){ window.addEventListener(t, correr, { once: true, passive: true }); });
   document.querySelector('#recorrido .completo').addEventListener('click', function(){
-    if (!v.src) v.src = 'video/recorrido.mp4';
+    if (!v.src) { v.poster = 'video/recorrido.jpg'; v.src = 'video/recorrido.mp4'; }
     d.showModal(); fondo.pause(); v.play().catch(function(){});
   });
   function cerrarVideo(){ v.pause(); if (d.open) d.close(); correr(); }
