@@ -23,6 +23,9 @@ var MEDICION = {
   PIXEL_ID: '1172175512297614',  /* "Zorro · Landing festejos" (cuenta 41360634) */
   API: 'https://script.google.com/macros/s/AKfycbyhFKX--XpE90zW4sXM88_fvqzuumQpwyzI_1HBSdcT36Oo4IiwWvxnovbSdAoAfshT/exec'  /* Apps Script "Panel Zorro" (planilla Panel · ZORRO, NO TE LO LLEVES!) */
 };
+var URL_PRECIOS = MEDICION.API + '?precios=1';
+/* Fuera del dominio real (pruebas en la compu) no se mide ni se guarda nada. */
+if (location.hostname !== 'festejos.zorronotelolleves.com') { MEDICION.PIXEL_ID = ''; MEDICION.API = ''; }
 /* Manda a la planilla sin esperar respuesta: sendBeacon sobrevive aunque la página se vaya a WhatsApp. */
 function enviarAPlanilla(datos){
   if (!MEDICION.API) return;
@@ -636,14 +639,14 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
     <h2>Financialo en cuotas. <span class="fr" style="color:var(--verde-claro)">Sin tarjeta.</span></h2>
     <p class="lead"><span class="fr">No tenés que pagar todo junto.</span> <span class="fr">Reservás con la seña y después vas pagando el resto en efectivo, en las cuotas que necesites.</span> <span class="fr">Lo único: el día del cumple tiene que estar todo saldado.</span></p>
     <div class="pagos">
-      <div class="pago sena"><span class="cuando">Para reservar</span><div class="cuanto">$200.000</div><p>La seña asegura tu fecha y <b>congela el precio del paquete</b>. La pagás en efectivo o por transferencia.</p></div>
+      <div class="pago sena"><span class="cuando">Para reservar</span><div class="cuanto v-sena">$200.000</div><p>La seña asegura tu fecha y <b>congela el precio del paquete</b>. La pagás en efectivo o por transferencia.</p></div>
       <div class="pago"><span class="cuando">Hasta el cumple</span><div class="cuanto">Vas pagando de a poco</div><p><span class="fr">En efectivo, en las cuotas y los montos que te queden cómodos.</span></p></div>
       <div class="pago"><span class="cuando">El día del cumple</span><div class="cuanto">Todo saldado</div><p><span class="fr">Ese día el total tiene que estar completo.</span> <span class="fr">Y vos, a disfrutar.</span></p></div>
     </div>
     <div class="pagos-pie">
       <div class="ejemplo">
         <span class="cuando">Ejemplo · festejo de $750.000</span>
-        <p>Seña de <b>$200.000</b> y el resto (<b>$550.000</b>) en efectivo: 2&nbsp;pagos de&nbsp;$275.000, 5&nbsp;de&nbsp;$110.000 o los que necesites.</p>
+        <p>Seña de <b class="v-sena">$200.000</b> y el resto (<b data-resto="1">$550.000</b>) en efectivo: 2&nbsp;pagos de&nbsp;<span data-resto="2">$275.000</span>, 5&nbsp;de&nbsp;<span data-resto="5">$110.000</span> o los que necesites.</p>
         <p class="amigo"><span class="fr">🧡 Armamos juntos el plan de pagos que mejor se adapte a vos.</span> <span class="fr">Lo que no queremos es que te quedes sin vivir la experiencia <span class="marca-txt">ZORRO, NO TE LO LLEVES!</span></span></p>
         <p class="letra-chica"><span class="fr">Las cuotas son pagos parciales que hacés antes del evento.</span> <span class="fr">El día del festejo el total tiene que estar saldado.</span> <span class="fr">La seña va en efectivo o transferencia, y el resto en efectivo.</span> <span class="fr">Cualquier otro medio de pago tiene recargo.</span></p>
       </div>
@@ -703,7 +706,7 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
       <details><summary>¿Cuántos invitados entran?</summary><p><span class="fr">Hasta 90 personas entre chicos y adultos.</span> <span class="fr">El paquete base incluye hasta 30 chicos y 20 adultos (o 15 chicos y 35 adultos).</span> <span class="fr">Si son más, sumamos staff extra y se abona un adicional por persona.</span></p></details>
       <details><summary>¿Puedo decorar?</summary><p><span class="fr">Sí.</span> <span class="fr">Pueden entrar hasta 3 personas 15 minutos antes para decorar, con todo armado.</span> <span class="fr">Se puede usar cinta de papel o hilo.</span> <span class="fr">Por seguridad y limpieza no se permite papel picado, confeti, glitter, serpentina, espuma ni silbatos.</span></p></details>
       <details><summary>¿Hay momento de piñata?</summary><p><span class="fr">Sí, lo hacemos con nuestro arbusto.</span> <span class="fr">Traé caramelos o premios, los sumamos y no hace falta que consigas una piñata.</span></p></details>
-      <details><summary>¿Cómo se paga?</summary><p><span class="fr">Reservás con una seña de $200.000, en efectivo o por transferencia, que además congela el precio.</span> <span class="fr">El resto se paga en efectivo: podés ir haciendo pagos parciales y el día del festejo tiene que estar todo saldado.</span> <span class="fr">Cualquier otro medio de pago tiene recargo.</span></p></details>
+      <details><summary>¿Cómo se paga?</summary><p><span class="fr">Reservás con una seña de <span class="v-sena">$200.000</span>, en efectivo o por transferencia, que además congela el precio.</span> <span class="fr">El resto se paga en efectivo: podés ir haciendo pagos parciales y el día del festejo tiene que estar todo saldado.</span> <span class="fr">Cualquier otro medio de pago tiene recargo.</span></p></details>
       <details><summary>¿Dónde queda?</summary><p>En Av. Triunvirato 3662, Villa Urquiza, CABA.</p></details>
     </div>
   </div>
@@ -737,7 +740,7 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
 <div class="aviso-cuotas" id="aviso-cuotas" role="complementary" aria-label="Financiación">
   <a href="#pagos">
     <span class="ac-ic" aria-hidden="true">💳</span>
-    <span class="ac-txt"><b>Financialo en cuotas,<br>sin tarjeta</b><small>Reservás con $200.000 y el resto de a poco, en efectivo</small></span>
+    <span class="ac-txt"><b>Financialo en cuotas,<br>sin tarjeta</b><small>Reservás con <span class="v-sena">$200.000</span> y el resto de a poco, en efectivo</small></span>
     <span class="ac-ir" aria-hidden="true">→</span>
   </a>
   <button type="button" class="ac-x" aria-label="Cerrar aviso">×</button>
@@ -870,20 +873,30 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
 
 <script>
 /* =====================================================================
-   CONFIGURACIÓN (precios y reglas · fuente: cerebro_zorro, julio 2026)
+   CONFIGURACIÓN. Los precios NO se tocan acá: salen de presupuestos.zorronotelolleves.com (los actualiza Yamila)
    ===================================================================== */
 var WA_NUMERO = '5491122546284'; /* 15 2254 6284 */
-var SENA = 200000;               /* [CONFIRMAR] la ficha de dic-2026 dice $200.000; el cerebro de jun-2026 decía $150.000 */
+var SENA = 200000;               /* se pisa con la de la página de presupuestos */
 var CAPACIDAD = 90;
-/* [CONFIRMAR] valores vigentes. Paquete base en efectivo. Clave = año-mes de la 1ª fecha. */
-var TEMPORADAS = {
-  '2026-12': { label: 'diciembre 2026', fds: 750000, semana_t: 720000, semana_m: 620000 },
-  '2027-01': { label: 'enero 2027',     fds: 750000, semana_t: 720000, semana_m: 620000 },
-  '2027-02': { label: 'febrero 2027',   fds: 750000, semana_t: 720000, semana_m: 620000 }
-};
+/* null = todavía cargando · false = no se pudieron leer (se muestra "Valor a confirmar", nunca un precio viejo) */
+var PRECIOS = null;
+function preciosListos(p){
+  if (PRECIOS) return;
+  PRECIOS = p && p.ok ? p : false;
+  if (PRECIOS) {
+    SENA = p.sena; EGRESADITOS.porEgresadito = p.egresadito;
+    document.querySelectorAll('.v-sena').forEach(function(e){ e.textContent = fmt(SENA); });
+    var r = 750000 - SENA; /* ejemplo de la sección de pagos */
+    document.querySelectorAll('[data-resto]').forEach(function(e){ e.textContent = fmt(Math.round(r / Number(e.dataset.resto))); });
+  }
+  if (typeof paso !== 'undefined' && paso === 4 && cotizacion && !form.querySelector('[data-paso="4"]').hidden) cotizar();
+}
+fetch(URL_PRECIOS).then(function(r){ return r.json(); }).then(preciosListos).catch(function(){ preciosListos(false); });
+setTimeout(function(){ if (PRECIOS === null) preciosListos(false); }, 12000);
 var EGRESADITOS = { porEgresadito: 60000, minimo: 15, senaPct: 0.5 };
-/* Bases del paquete: hasta 30 chicos y 20 adultos, o hasta 15 chicos y 35 adultos. */
-function entraEnBase(n, a){ return (n <= 30 && a <= 20) || (n <= 15 && a <= 35); }
+/* Bases del paquete: hasta 30 chicos y 20 adultos, o hasta 15 chicos y 35 adultos. Bautismo o comunión: hasta 10 chicos y 40 adultos. */
+function esBautismo(){ return valor('tipo_evento') === 'bautismo o comunión'; }
+function entraEnBase(n, a){ if (esBautismo()) return n <= 10 && a <= 40; return (n <= 30 && a <= 20) || (n <= 15 && a <= 35); }
 var MENSAJES_NO = {
   'edad fuera de rango': 'Nuestro salón está pensado para cumples de 1 a 12 años, así que para esta edad no es el lugar ideal. ¡Que tengan un gran festejo!',
   'supera capacidad': 'En el salón entran hasta 90 personas entre chicos y adultos. Si el número puede bajar, volvé a calcular. Si no, escribinos al 11 2254-6284 y lo vemos.'
@@ -897,7 +910,7 @@ function fechaCorta(d){ return DIAS[d.getDay()].slice(0,3) + ' ' + ('0' + d.getD
 function tarifa(d, turno){
   var dow = d.getDay(), finde = dow === 0 || dow === 6;
   if (finde) {
-    if (turno === 'mañana') return 'semana_m';               /* turno mañana 9:30 FDS: promo de 2 h */
+    if (turno === 'mañana') return 'manana';                 /* turno mañana 9:30 FDS: promo desayuno de 2 h */
     if (turno === 'noche' && dow === 0) return 'semana_t';   /* último turno del domingo previo a día hábil */
     return 'fds';
   }
@@ -905,7 +918,7 @@ function tarifa(d, turno){
   if (turno === 'mediodía') return 'semana_m';
   return dow === 5 ? 'fds' : 'semana_t';                      /* viernes tarde = tarifa de fin de semana */
 }
-var NOMBRE_TARIFA = { fds: 'viernes tarde, sábado, domingo o feriado', semana_t: 'lunes a jueves por la tarde', semana_m: 'promo mediodía o turno mañana (2 h)' };
+var NOMBRE_TARIFA = { fds: 'viernes tarde, sábado, domingo o feriado', semana_t: 'lunes a jueves por la tarde', semana_m: 'promo mediodía', manana: 'promo desayuno' };
 
 /* =====================================================================
    VIDEOS · no descargan nada hasta que tocan play
@@ -958,7 +971,7 @@ new IntersectionObserver(function(e){ barra.classList.toggle('ver', !e[0].isInte
   if (sessionStorage.getItem('zn_aviso_cerrado')) { av.remove(); return; }
   setTimeout(function(){ av.classList.add('ver'); setTimeout(function(){ av.classList.add('latido'); }, 700); }, 1000);
   new IntersectionObserver(function(e){ av.classList.toggle('oculto', e[0].isIntersecting); }, { threshold: .25 }).observe(document.getElementById('pagos'));
-  av.querySelector('a').addEventListener('click', function(){ enviarAPlanilla({ accion: 'evento', e: 'aviso_cuotas' }); });
+  av.querySelector('a').addEventListener('click', function(){ contar('aviso_cuotas'); });
   av.querySelector('.ac-x').addEventListener('click', function(){ sessionStorage.setItem('zn_aviso_cerrado', '1'); av.classList.remove('ver'); setTimeout(function(){ av.remove(); }, 400); });
 })();
 
@@ -974,17 +987,39 @@ function leerCookie(n){ var m = document.cookie.match('(^|;)\\s*' + n + '=([^;]*
 function nuevoId(){ return (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)); }
 /* Embudo propio del panel: cuenta pasos sin datos personales. */
 var EMBUDO = { CalificadorVisto: 'cal_visto', CalificadorIniciado: 'cal_iniciado', PrecioVisto: 'precio_visto', CalificadorCompleto: 'cal_completo', Contact: 'whatsapp' };
-var UNA_VEZ = { cal_visto: 1, cal_iniciado: 1, precio_visto: 1 };
+/* Cada paso suma una sola vez por día y por dispositivo. Los del equipo (entraron una vez con ?equipo=1) no suman; ?equipo=0 lo deshace.
+   Es solo el contador: si alguien del equipo manda una consulta, se guarda igual. */
+var memoria = {};
+function guardado(k){ try { return localStorage.getItem(k); } catch(err){ return memoria[k] || null; } }
+function guardar(k, v){ memoria[k] = v; try { localStorage.setItem(k, v); } catch(err){} }
+if (qs.get('equipo') === '1' || qs.get('equipo') === '0') {
+  guardar('zn_equipo', qs.get('equipo'));
+  var cartel = document.createElement('div');
+  cartel.setAttribute('role', 'status');
+  cartel.style.cssText = 'position:fixed;left:16px;right:16px;top:84px;z-index:99;max-width:420px;margin:0 auto;padding:16px 20px;border-radius:16px;background:#fff;color:#1b1b1b;font-weight:700;text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.28)';
+  cartel.innerHTML = qs.get('equipo') === '1' ? '✅ Listo, sos del equipo.<br>Tus visitas ya no se cuentan.' : 'Listo.<br>Tus visitas se vuelven a contar.';
+  document.body.appendChild(cartel);
+  setTimeout(function(){ cartel.remove(); }, 7000);
+  qs.delete('equipo');
+  history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs : '') + location.hash);
+}
+function contar(paso){
+  if (guardado('zn_equipo') === '1') return;
+  var d = new Date(), dia = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  if (guardado('zn_c_' + paso) === dia) return;
+  guardar('zn_c_' + paso, dia);
+  enviarAPlanilla({ accion: 'evento', e: paso });
+}
 function evento(nombre, datos, eventId){
   var paso = EMBUDO[nombre];
-  if (paso && !(UNA_VEZ[paso] && sessionStorage.getItem('zn_' + paso))) { if (UNA_VEZ[paso]) sessionStorage.setItem('zn_' + paso, '1'); enviarAPlanilla({ accion: 'evento', e: paso }); }
+  if (paso) contar(paso);
   if (!window.fbq) return;
   try {
     var tipo = (nombre === 'Lead' || nombre === 'Contact') ? 'track' : 'trackCustom';
     if (eventId) fbq(tipo, nombre, datos || {}, { eventID: eventId }); else fbq(tipo, nombre, datos || {});
   } catch(err){}
 }
-if (!sessionStorage.getItem('zn_visita')) { sessionStorage.setItem('zn_visita', '1'); enviarAPlanilla({ accion: 'evento', e: 'visita' }); }
+contar('visita');
 
 /* =====================================================================
    CALIFICADOR
@@ -1087,7 +1122,7 @@ function mostrarBase(){
   if (valor('tipo_evento') === 'egresaditos') { out.textContent = 'Incluye 2 adultos por egresadito. Mínimo ' + EGRESADITOS.minimo + ' egresaditos.'; return; }
   if (n + a > CAPACIDAD) out.textContent = 'Son ' + (n + a) + ' personas: el salón tiene capacidad para ' + CAPACIDAD + '.';
   else if (entraEnBase(n, a)) out.textContent = '✓ Entra en el paquete base.';
-  else out.textContent = 'Supera el paquete base (30 chicos y 20 adultos, o 15 y 35): sumamos staff extra y se abona un adicional por persona.';
+  else out.textContent = 'Supera el paquete base (' + (esBautismo() ? '10 chicos y 40 adultos' : '30 chicos y 20 adultos, o 15 y 35') + '): sumamos staff extra y se abona un adicional por persona.';
 }
 
 function validar(n){
@@ -1127,21 +1162,24 @@ function cotizar(){
       '<p class="det">' + fmt(EGRESADITOS.porEgresadito) + ' por egresadito, con 2 adultos incluidos. 3 horas de festejo.</p>' +
       '<div class="sena"><span>Seña (50%) para reservar</span><b>' + fmt(c.sena) + '</b></div>';
   } else {
-    var t = TEMPORADAS[d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2)];
+    var tabla = !PRECIOS ? null : esBautismo() ? PRECIOS.bautismo : Number(valor('edad_cumple')) >= 9 ? PRECIOS.cumple_9a12 : PRECIOS.cumple;
+    var t = tabla && tabla[d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2)];
     c.tarifa = tarifa(d, turno); c.base = entraEnBase(n, a);
     if (t) {
       c.total = t[c.tarifa]; c.sena = SENA; c.temporada = t.label;
-      html = '<div class="et">Tu festejo · ' + fechaCorta(d) + ' · ' + turno + '</div><div class="monto">' + fmt(c.total) + '</div>' +
-        '<p class="det">Paquete base en efectivo, ' + t.label + ', tarifa ' + NOMBRE_TARIFA[c.tarifa] + '.</p>' +
+      html = '<div class="et">Tu festejo · <span style="white-space:nowrap">' + fechaCorta(d) + ' · ' + turno + '</span></div>' +
+        (t.antes && t.antes[c.tarifa] > c.total ? '<p class="det" style="margin:6px 0 0"><s>Antes ' + fmt(t.antes[c.tarifa]) + '</s><br><b>' + t.etiqueta + '</b></p>' : '') +
+        '<div class="monto">' + fmt(c.total) + '</div>' +
+        '<p class="det">Paquete base en efectivo, ' + t.label + ', tarifa ' + NOMBRE_TARIFA[c.tarifa] + '.</p>' + (t.aviso ? '<p class="det">' + t.aviso + '.</p>' : '') +
         '<div class="sena"><span>Seña para reservar y <b>congelar el precio</b></span><b>' + fmt(SENA) + '</b></div>' +
         '<div class="sena" style="border-top:0;margin-top:0;padding-top:8px"><span>El resto, <b>en efectivo y en cuotas</b></span><b style="white-space:nowrap;text-align:right">' + fmt(c.total - SENA) + '<small style="display:block;font-size:13px;font-weight:600">ej.: 2 × ' + fmt(Math.round((c.total - SENA) / 2)) + '</small></b></div>';
     } else {
-      html = '<div class="et">Tu festejo · ' + fechaCorta(d) + ' · ' + turno + '</div><div class="monto" style="font-size:30px">Valor a confirmar</div>' +
-        '<p class="det">Todavía no tenemos publicados los valores para esa fecha. Te los pasamos por WhatsApp.</p>' +
+      html = '<div class="et">Tu festejo · <span style="white-space:nowrap">' + fechaCorta(d) + ' · ' + turno + '</span></div><div class="monto" style="font-size:30px">' + (PRECIOS === null ? 'Buscando el valor…' : 'Valor a confirmar') + '</div>' +
+        '<p class="det">' + (PRECIOS === null ? 'Un segundo, estamos trayendo los precios de hoy.' : 'Te pasamos el valor para esa fecha por WhatsApp.') + '</p>' +
         '<div class="sena"><span>Seña para reservar y <b>congelar el precio</b></span><b>' + fmt(SENA) + '</b></div>' +
         '<div class="sena" style="border-top:0;margin-top:0;padding-top:8px"><span>Después, el resto en efectivo</span><b>en cuotas, sin tarjeta</b></div>';
     }
-    html += '<ul><li>2 h 30 de festejo con todo incluido, Juego del Aljibe y cartas.</li>' +
+    html += '<ul>' + (c.tarifa === 'manana' ? '<li>2 h de festejo, Juego del Aljibe y cartas.</li><li>Para los chicos: mini arrocitas, alfajorcitos de maicena y agua saborizada.</li><li>No incluye nuggets ni pizza.</li>' : '<li>2 h 30 de festejo con todo incluido, Juego del Aljibe y cartas.</li>') +
       (c.base ? '<li>' + n + ' chicos y ' + a + ' adultos: entra en el paquete base.</li>' : '<li>' + n + ' chicos y ' + a + ' adultos: sumamos staff extra y se abona un adicional por persona, que te confirmamos.</li>') +
       '<li>Si la fecha es feriado, la tarifa puede cambiar.</li></ul>';
   }
@@ -1160,7 +1198,7 @@ function corteTemprano(){
   var m = calcularMotivo(); return MENSAJES_NO[m] ? m : '';
 }
 function mostrarCorte(m){
-  enviarAPlanilla({ accion: 'evento', e: 'corte_' + m.replace(/ /g, '_') });
+  contar('corte_' + m.replace(/ /g, '_'));
   evento('CalificadorCompleto', { motivo: m, content_name: origen });
   form.querySelector('.cal-barra').hidden = true;
   pasos.forEach(function(p){ p.hidden = true; });
