@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zorro, No Te Lo Llevés! · Cumples organizados de principio a fin en Villa Urquiza</title>
+<title>ZORRO, NO TE LO LLEVES! · Cumples organizados de principio a fin en Villa Urquiza</title>
 <meta name="description" content="Salón de eventos en Villa Urquiza: cumples organizados de principio a fin, con el Juego del Aljibe y un equipo que se ocupa de todo. Calculá tu festejo y elegí fecha.">
 <meta name="robots" content="noindex, nofollow"><!-- sacar cuando la landing esté aprobada -->
-<meta property="og:title" content="Zorro, No Te Lo Llevés! · Un cumple organizado de principio a fin">
+<meta property="og:title" content="ZORRO, NO TE LO LLEVES! · Un cumple organizado de principio a fin">
 <meta property="og:description" content="Salón cubierto y climatizado, el Juego del Aljibe y un equipo que se ocupa de todo. Calculá tu festejo en un minuto.">
 <meta property="og:image" content="video/aljibe.jpg"><!-- cambiar por URL absoluta al publicar -->
 <meta name="theme-color" content="#006873">
@@ -21,7 +21,7 @@
    ===================================================================== */
 var MEDICION = {
   PIXEL_ID: '1172175512297614',  /* "Zorro · Landing festejos" (cuenta 41360634) */
-  API: 'https://script.google.com/macros/s/AKfycbyhFKX--XpE90zW4sXM88_fvqzuumQpwyzI_1HBSdcT36Oo4IiwWvxnovbSdAoAfshT/exec'  /* Apps Script "Panel Zorro" (planilla Panel · Zorro, No Te Lo Llevés!) */
+  API: 'https://script.google.com/macros/s/AKfycbyhFKX--XpE90zW4sXM88_fvqzuumQpwyzI_1HBSdcT36Oo4IiwWvxnovbSdAoAfshT/exec'  /* Apps Script "Panel Zorro" (planilla Panel · ZORRO, NO TE LO LLEVES!) */
 };
 /* Manda a la planilla sin esperar respuesta: sendBeacon sobrevive aunque la página se vaya a WhatsApp. */
 function enviarAPlanilla(datos){
@@ -108,16 +108,34 @@ section{padding:84px 0;scroll-margin-top:60px}
 .top .logo{height:46px;width:auto}
 .top .btn{font-size:15px;padding:11px 18px;box-shadow:0 4px 0 #A63C0C}
 
-/* Hero */
-.hero{padding:56px 0 76px;background:var(--petroleo);color:#fff;position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;inset:auto 0 -1px 0;height:46px;background:var(--crema);border-radius:50% 50% 0 0/100% 100% 0 0}
-.hero-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:48px;align-items:center;position:relative;z-index:1}
-.hero .eyebrow{margin-bottom:18px}
-.hero h1{font-size:clamp(34px,4.4vw,52px)}
-.hero h1 em{font-style:normal;color:var(--naranja)}
-.hero .lead{color:rgba(255,255,255,.88);max-width:34em}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 28px;padding:0;list-style:none}
-.chips li{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);padding:7px 14px;border-radius:999px;font-weight:700;font-size:15px}
+/* Una frase por renglón, sin palabras colgadas (ver también sinColgadas en el script) */
+.fr{display:block}
+.marca-txt{white-space:nowrap}
+p,li,figcaption,summary{text-wrap:pretty}
+.fr,.lead,.cuanto,.giro,.ac-txt b,.ac-txt small,.juego span,figcaption{text-wrap:balance}
+/* Frase destacada sobre petróleo o video */
+.marca{display:block;width:fit-content;max-width:100%;margin-top:.22em;padding:.12em .42em .06em;border-radius:.32em;background:var(--crema);color:#D2490F;font-style:normal;white-space:nowrap}
+
+/* Hero: el recorrido corriendo de fondo (compu) o arriba de todo (celular) */
+.hero{background:var(--petroleo);color:#fff;position:relative;overflow:hidden;padding:64px 0 104px;min-height:min(780px,calc(100vh - 68px));display:flex;align-items:center}
+.hero::after{content:"";position:absolute;inset:auto 0 -1px 0;height:46px;background:var(--crema);border-radius:50% 50% 0 0/100% 100% 0 0;z-index:1}
+.hero-video{position:absolute;inset:0}
+.hero-video video{width:100%;height:100%;object-fit:cover}
+.hero-video::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,70,78,.95) 0%,rgba(0,70,78,.88) 38%,rgba(0,70,78,.35) 62%,rgba(0,70,78,0) 82%)}
+.hero-txt{position:relative;z-index:1;width:100%}
+.hero-txt > *{max-width:560px}
+.hero-txt .chips{max-width:640px}
+.hero h1{font-size:clamp(34px,4.2vw,54px)}
+.hero .lead{color:rgba(255,255,255,.92);margin-bottom:26px}
+.hero .micro{color:rgba(255,255,255,.82)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0;padding:0;list-style:none}
+.chips li{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);padding:7px 14px;border-radius:999px;font-weight:700;font-size:14.5px}
+.completo{position:absolute;z-index:2;right:22px;top:22px;background:rgba(0,40,45,.74);color:#fff;border:1.5px solid rgba(255,255,255,.55);border-radius:999px;padding:11px 18px;font:800 15px var(--texto);cursor:pointer;backdrop-filter:blur(4px)}
+.completo:hover{background:rgba(0,40,45,.92)}
+.vid-dlg{border:0;padding:0;background:#000;border-radius:18px;width:min(1100px,calc(100% - 24px));overflow:hidden}
+.vid-dlg::backdrop{background:rgba(0,30,34,.82)}
+.vid-dlg video{width:100%;aspect-ratio:16/9;max-height:86vh}
+.vid-dlg .cal-x{position:absolute;right:10px;top:10px;z-index:2;background:rgba(0,40,45,.8)}
 
 /* Videos y espacios para material */
 .vid{position:relative;border-radius:var(--radio);overflow:hidden;background:#0B3E44;aspect-ratio:9/16;box-shadow:var(--sombra);width:100%;max-width:360px;margin:0 auto}
@@ -130,10 +148,6 @@ section{padding:84px 0;scroll-margin-top:60px}
   display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--petroleo);font-weight:800;font-size:15px;gap:6px;width:100%}
 .ph small{font-weight:600;color:var(--gris);font-size:13px}
 .ph.v{aspect-ratio:9/16;max-width:360px;margin:0 auto}
-.vid.h{aspect-ratio:16/9;max-width:none;border:4px solid rgba(255,255,255,.14)}
-.vid .completo{position:absolute;left:14px;bottom:14px;display:inline-flex;align-items:center;gap:8px;background:rgba(0,40,45,.72);color:#fff;border:0;border-radius:999px;padding:10px 16px 10px 12px;font:800 15px var(--texto);cursor:pointer;backdrop-filter:blur(4px)}
-.vid .completo::before{content:"";width:26px;height:26px;border-radius:50%;background:var(--naranja-cta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5v14l11-7z' fill='white'/%3E%3C/svg%3E") center/16px no-repeat}
-.vid .completo:hover{background:rgba(0,40,45,.9)}
 .ph.c{aspect-ratio:1/1}
 .ph.p{aspect-ratio:3/4}
 .oscuro .ph,.hero .ph{border-color:rgba(255,255,255,.35);background:repeating-linear-gradient(45deg,rgba(255,255,255,.06),rgba(255,255,255,.06) 14px,rgba(255,255,255,.1) 14px,rgba(255,255,255,.1) 28px);color:#fff}
@@ -174,6 +188,9 @@ section{padding:84px 0;scroll-margin-top:60px}
 /* Salón: grilla */
 .juegos{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:34px}
 .juego figure{margin:0}
+.juego{margin:0}
+.juego img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:var(--radio);box-shadow:var(--sombra)}
+.foto-salon{width:100%;height:auto;border-radius:var(--radio);border:4px solid rgba(255,255,255,.16)}
 .juego figcaption{padding:12px 4px 0}
 .juego b{display:block;font-size:17px;line-height:1.25}
 .juego span{color:var(--gris);font-size:15px}
@@ -181,6 +198,7 @@ section{padding:84px 0;scroll-margin-top:60px}
 /* Adultos */
 .cronograma{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:10px}
 .cronograma li{display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,.1);border-radius:14px;padding:14px 16px}
+.cronograma b{display:block}
 .cronograma .n{flex:none;width:30px;height:30px;border-radius:50%;background:#FFB48A;color:var(--petroleo-osc);font:800 16px var(--titulos);display:flex;align-items:center;justify-content:center}
 
 /* Lo que trae la familia */
@@ -192,9 +210,9 @@ section{padding:84px 0;scroll-margin-top:60px}
 .incluye{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
 .incluye > div{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--radio);padding:24px}
 .incluye ul{margin:0;padding:0;list-style:none}
-.incluye li{padding:7px 0 7px 30px;position:relative;border-bottom:1px solid #EFEDE6}
+.incluye li{padding:9px 0 9px 40px;position:relative;border-bottom:1px solid #EFEDE6}
 .incluye li:last-child{border-bottom:0}
-.incluye li::before{content:"";position:absolute;left:2px;top:13px;width:16px;height:16px;border-radius:50%;background:var(--petroleo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z' fill='white'/%3E%3C/svg%3E") center/12px no-repeat}
+.incluye .em{position:absolute;left:0;top:7px;font-size:22px;line-height:1.3}
 .trae{margin-top:22px;color:var(--gris);border-left:4px solid var(--naranja);padding:4px 0 4px 16px}
 
 /* Prueba social */
@@ -213,6 +231,7 @@ section{padding:84px 0;scroll-margin-top:60px}
 .ejemplo .cuando{font-weight:800;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--verde-claro)}
 .oscuro .ejemplo p{margin:6px 0 0;color:#fff;font-size:17px}
 .oscuro .ejemplo .letra-chica{margin-top:12px;font-size:13.5px;color:rgba(255,255,255,.72)}
+.oscuro .ejemplo .amigo{margin-top:14px;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.12);font-weight:700;font-size:16px}
 .medios{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:22px 0 0;padding:0;list-style:none}
 .medios li{background:rgba(255,255,255,.12);padding:8px 16px;border-radius:999px;font-weight:700;font-size:15px}
 
@@ -220,6 +239,7 @@ section{padding:84px 0;scroll-margin-top:60px}
 .como{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:34px;counter-reset:c}
 .como div{background:var(--blanco);border-radius:var(--radio);padding:24px;border:1px solid var(--linea);counter-increment:c}
 .como div::before{content:"Paso " counter(c);display:block;font-weight:800;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#B8430F;margin-bottom:8px}
+.como .ic{display:block;font-size:32px;line-height:1;margin-bottom:10px}
 .como p{color:var(--gris);margin:0;font-size:16px}
 
 /* FAQ */
@@ -341,7 +361,14 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
 /* Responsive */
 @media (max-width:900px){
   section{padding:64px 0}
-  .hero-grid,.split{grid-template-columns:1fr;gap:34px}
+  .hero{display:block;min-height:0;padding:0 0 74px}
+  .hero-video{position:relative;inset:auto;aspect-ratio:16/10;max-height:56vh;width:100%}
+  .hero-video::after{background:linear-gradient(to top,var(--petroleo) 0%,rgba(0,104,115,0) 26%)}
+  .hero-txt{padding-top:14px}
+  .hero-txt > *{max-width:none}
+  .completo{right:auto;top:auto;left:16px;bottom:24px;font-size:14px;padding:9px 15px}
+  .hero-video .cuotas-hero{position:absolute;z-index:2;left:16px;top:14px;margin:0}
+  .split{grid-template-columns:1fr;gap:34px}
   .split.media-izq > :first-child{order:2}
   .juegos{grid-template-columns:repeat(2,1fr)}
   .incluye,.pruebas,.pagos,.pagos-pie{grid-template-columns:1fr}
@@ -366,10 +393,14 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
   .clima-datos b{font-size:24px}
   .hero .btn{width:100%}
   .hero .eyebrow{font-size:11.5px;letter-spacing:.07em;padding:6px 12px}
-  .hero-grid{gap:26px}
-  .vid.h{margin:0 -8px;width:calc(100% + 16px);border-width:3px}
-  .vid .completo{left:10px;bottom:10px;font-size:14px;padding:8px 14px 8px 10px}
-  .dos{grid-template-columns:1fr}
+  .hero-video{aspect-ratio:4/3}
+  .solo-compu{display:none}
+  .hero .lead{font-size:18px;margin-bottom:20px}
+  .hero .eyebrow{margin-bottom:12px}
+  .hero .btn{font-size:17px;padding:17px 12px}
+  .marca{font-size:clamp(21px,6.6vw,34px)}
+  .hero h1{font-size:clamp(29px,8.4vw,36px)}
+    .dos{grid-template-columns:1fr}
   .cal-body{padding:18px}
   .precio .monto{font-size:38px}
 }
@@ -380,7 +411,7 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
 
 <header class="top">
   <div class="wrap">
-    <a href="#" aria-label="Zorro, No Te Lo Llevés! – inicio"><img class="logo" src="img/logo.svg" alt="Zorro, No Te Lo Llevés!"></a>
+    <a href="#" aria-label="ZORRO, NO TE LO LLEVES! – inicio"><img class="logo" src="img/logo.svg" alt="ZORRO, NO TE LO LLEVES!"></a>
     <a class="btn" href="#calcular" data-cal="header">Calculá tu festejo</a>
   </div>
 </header>
@@ -388,29 +419,33 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
 <main>
 <!-- =================================================== HERO -->
 <section class="hero" id="hero">
-  <div class="wrap hero-grid">
-    <div>
-      <a class="cuotas-hero" href="#pagos"><span aria-hidden="true">💳</span>Financialo en cuotas, sin tarjeta →</a>
-      <span class="eyebrow">Salón de eventos en Villa Urquiza</span>
-      <h1>Un cumple organizado de principio a fin. <em>Vos solo disfrutás.</em></h1>
-      <p class="lead">Un equipo que no improvisa: animación, juegos, el Juego del Aljibe y cada momento en su lugar. Vos traés la torta y lo de los adultos; del resto nos ocupamos nosotros.</p>
-      <ul class="chips">
-        <li>📋 Todo organizado</li>
-        <li>🗝️ El Juego del Aljibe</li>
-        <li>☔ Bajo techo y climatizado</li>
-      </ul>
-      <a class="btn" href="#calcular" data-cal="hero">Calculá tu festejo y elegí fecha</a>
-      <p class="micro">Ves el valor en un minuto, sin compromiso. Después seguimos por WhatsApp.</p>
-    </div>
-    <div>
-      <!-- Recorrido: arranca un adelanto de 15 s sin sonido; "Ver el recorrido completo" carga el video entero con sonido. -->
-      <div class="vid h" id="recorrido">
-        <video src="video/recorrido-loop.mp4" poster="video/recorrido.jpg" autoplay muted loop playsinline preload="auto" aria-label="Recorrido por el salón"></video>
-        <button class="completo" type="button">Ver el recorrido completo</button>
-      </div>
-    </div>
+  <!-- Recorrido: corre solo, en silencio y en bucle. El botón abre el video completo con sonido. -->
+  <div class="hero-video" id="recorrido">
+    <video poster="video/recorrido-hero.jpg" autoplay muted loop playsinline preload="auto" aria-label="Recorrido por el salón">
+      <source src="video/recorrido-hero-cel.mp4" type="video/mp4" media="(max-width:900px)">
+      <source src="video/recorrido-hero.mp4" type="video/mp4">
+    </video>
+    <a class="cuotas-hero" href="#pagos"><span aria-hidden="true">💳</span>Financialo en cuotas, sin tarjeta →</a>
+    <button class="completo" type="button">🔊 Ver el recorrido con sonido</button>
+  </div>
+  <div class="wrap hero-txt">
+    <span class="eyebrow">Salón de eventos en Villa Urquiza</span>
+    <h1>Un cumple organizado de principio a fin. <em class="marca">Vos solo disfrutás.</em></h1>
+    <p class="lead"><span class="fr solo-compu">Un equipo que no improvisa: animación, juegos, el Juego del Aljibe y cada momento en su lugar.</span> <span class="fr">Vos traés la torta y lo de los adultos.</span> <span class="fr">Del resto nos ocupamos nosotros.</span></p>
+    <a class="btn" href="#calcular" data-cal="hero">Calculá tu festejo y elegí fecha</a>
+    <p class="micro"><span class="fr">Ves el valor en un minuto, sin compromiso.</span> <span class="fr">Después seguimos por WhatsApp.</span></p>
+    <ul class="chips">
+      <li>📋 Todo organizado</li>
+      <li>🗝️ El Juego del Aljibe</li>
+      <li>☔ Bajo techo y climatizado</li>
+    </ul>
   </div>
 </section>
+
+<dialog class="vid-dlg" id="recorrido-dlg" aria-label="Recorrido completo por el salón">
+  <button class="cal-x" type="button" aria-label="Cerrar el video">×</button>
+  <video poster="video/recorrido.jpg" preload="none" controls playsinline></video>
+</dialog>
 
 <!-- =================================================== DOLOR -->
 <section id="dolor">
@@ -422,26 +457,26 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
       <div class="dolor">
         <span class="ic">😮‍💨</span>
         <h3>Llegar al cumple agotado</h3>
-        <p>Semanas coordinando comida, deco, animación y piñata. Y el día del festejo estás resolviendo en vez de disfrutar.</p>
-        <span class="giro">Acá está todo organizado. Vos traés la torta y disfrutás.</span>
+        <p><span class="fr">Semanas coordinando comida, deco, animación y piñata.</span> <span class="fr">Y el día del festejo estás resolviendo en vez de disfrutar.</span></p>
+        <span class="giro"><span class="fr">Acá está todo organizado.</span> <span class="fr">Vos traés la torta y disfrutás.</span></span>
       </div>
       <div class="dolor">
         <span class="ic">🎈</span>
         <h3>El pelotero del que nadie se acuerda</h3>
-        <p>Los chicos entran, saltan, salen. Sin historia, sin un momento propio. A las dos semanas nadie se acuerda de nada.</p>
+        <p><span class="fr">Los chicos entran, saltan, salen.</span> <span class="fr">Sin historia, sin un momento propio.</span> <span class="fr">A las dos semanas nadie se acuerda de nada.</span></p>
         <span class="giro">Acá viven una aventura que después cuentan.</span>
       </div>
       <div class="dolor">
         <span class="ic">🪅</span>
         <h3>La piñata que termina en llanto</h3>
-        <p>Empujones, alguno que se queda sin nada, algún golpe. El momento que tenía que ser el mejor termina mal.</p>
+        <p><span class="fr">Empujones, alguno que se queda sin nada, algún golpe.</span> <span class="fr">El momento que tenía que ser el mejor termina mal.</span></p>
         <span class="giro">Acá el cierre es el Juego del Aljibe: todos ganan una carta.</span>
       </div>
       <div class="dolor">
         <span class="ic">🌧️</span>
         <h3>Mirar el pronóstico toda la semana</h3>
         <p>En la plaza o en casa, un día de lluvia, viento o calor te cambia todo: suspender, reprogramar, avisar a 40 familias.</p>
-        <span class="giro">Acá es bajo techo y climatizado. El cumple no corre peligro.</span>
+        <span class="giro"><span class="fr">Acá es bajo techo y climatizado.</span> <span class="fr">El cumple no corre peligro.</span></span>
       </div>
     </div>
 
@@ -476,7 +511,7 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
         <li><span>🥪</span>La comida de los adultos</li>
         <li><span>🥤</span>La bebida que prefieran los adultos</li>
       </ul>
-      <p class="lead">Todo lo demás está incluido. Cada cumple sigue un plan armado de principio a fin, y el equipo se encarga de que cada momento pase cuando tiene que pasar:</p>
+      <p class="lead"><span class="fr">Todo lo demás está incluido.</span> <span class="fr">Cada cumple sigue un plan armado de principio a fin, y el equipo se encarga de que cada momento pase cuando tiene que pasar:</span></p>
       <!-- [CONFIRMAR] orden real de los momentos del festejo y si hay tiempos fijos -->
       <ul class="cronograma">
         <li><span class="n">1</span><div><b>Llegada y juego libre.</b> Los chicos arrancan a jugar con los coordinadores.</div></li>
@@ -507,14 +542,14 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
     <div>
       <span class="eyebrow">Solo en Zorro</span>
       <h2>El Juego del Aljibe: el momento que los chicos van a contar</h2>
-      <p class="lead">En vez de una piñata, una aventura. Peter y Sara, los Guardianes del Bosque, guían a los chicos en un desafío que resuelven entre todos.</p>
+      <p class="lead"><span class="fr">En vez de una piñata, una aventura.</span> <span class="fr">Peter y Sara, los Guardianes del Bosque, guían a los chicos en un desafío que resuelven entre todos.</span></p>
       <ol class="pasos-aljibe">
         <li><b>Un arbusto lanza un mensaje</b><span>Trae un código secreto que hay que descifrar.</span></li>
         <li><b>Lo resuelven en equipo</b><span>Los chicos buscan la respuesta juntos, guiados por los Guardianes.</span></li>
         <li><b>El cumpleañero gira la manija</b><span>Y, como por arte de magia, el balde sube del aljibe.</span></li>
         <li><b>Cada invitado se lleva una carta</b><span>Una carta al azar del mazo Guardianes del Bosque, para coleccionar y jugar.</span></li>
       </ol>
-      <p class="nota">¿Querés piñata igual? También se puede. Avisanos antes y traé las bolsitas.</p>
+      <p class="nota"><span class="fr">¿Querés piñata igual?</span> <span class="fr">También se puede.</span> <span class="fr">Avisanos antes y traé las bolsitas.</span></p>
     </div>
   </div>
 </section>
@@ -526,14 +561,14 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
     <h2>Juegan de verdad. Sin inflable ruidoso.</h2>
     <p class="lead">Cada rincón está pensado para que los chicos se muevan, se diviertan y no se aburran ni un minuto.</p>
     <div class="juegos">
-      <figure class="juego"><div class="ph c">📷 Foto<small>cuadrada 1:1</small></div><figcaption><b>Súper laberinto de 3 pisos</b><span>Bajo norma IRAM.</span></figcaption></figure>
-      <figure class="juego"><div class="ph c">📷 Foto<small>cuadrada 1:1</small></div><figcaption><b>Cama saltarina</b><span>Con cubos de goma espuma.</span></figcaption></figure>
-      <figure class="juego"><div class="ph c">📷 Foto<small>cuadrada 1:1</small></div><figcaption><b>Juegos arcade</b><span>Para los más nostálgicos, grandes incluidos.</span></figcaption></figure>
-      <figure class="juego"><div class="ph c">📷 Foto<small>cuadrada 1:1</small></div><figcaption><b>Metegol y mini tejo</b><span>Para competir entre amigos.</span></figcaption></figure>
-      <figure class="juego"><div class="ph c">📷 Foto<small>cuadrada 1:1</small></div><figcaption><b>Sector de maquillaje</b><span>Para transformarse en lo que quieran.</span></figcaption></figure>
-      <figure class="juego"><div class="ph c">📷 Foto<small>cuadrada 1:1</small></div><figcaption><b>Mini disco con luces</b><span>Para el momento de bailar.</span></figcaption></figure>
-      <figure class="juego"><div class="ph c">📷 Foto<small>cuadrada 1:1</small></div><figcaption><b>Sector de la torta</b><span>El lugar para las velitas y la foto.</span></figcaption></figure>
-      <figure class="juego"><div class="ph c">📷 Foto<small>cuadrada 1:1</small></div><figcaption><b>El aljibe</b><span>El corazón del bosque.</span></figcaption></figure>
+      <figure class="juego"><img src="img/laberinto.jpg" width="720" height="720" loading="lazy" alt="Laberinto de tres pisos con tobogán"><figcaption><b>Súper laberinto de 3 pisos</b><span>Bajo norma IRAM.</span></figcaption></figure>
+      <figure class="juego"><img src="img/cama-saltarina.jpg" width="720" height="720" loading="lazy" alt="Cama saltarina con pileta de cubos de goma espuma"><figcaption><b>Cama saltarina</b><span>Con cubos de goma espuma.</span></figcaption></figure>
+      <figure class="juego"><img src="img/aljibe.jpg" width="720" height="720" loading="lazy" alt="El aljibe iluminado"><figcaption><b>El aljibe</b><span>El corazón del bosque.</span></figcaption></figure>
+      <figure class="juego"><img src="img/metegol.jpg" width="720" height="720" loading="lazy" alt="Metegol rojo en el salón"><figcaption><b>Metegol, mini tejo y arcades</b><span>Para competir entre amigos, grandes incluidos.</span></figcaption></figure>
+      <figure class="juego"><img src="img/maquillaje.jpg" width="720" height="720" loading="lazy" alt="Espejo iluminado y mesa de maquillaje"><figcaption><b>Sector de maquillaje</b><span>Para transformarse en lo que quieran.</span></figcaption></figure>
+      <figure class="juego"><img src="img/mesas-chicos.jpg" width="720" height="720" loading="lazy" alt="Mesas largas con sillas para los chicos"><figcaption><b>Las mesas de los chicos</b><span>Para la comida y la mesa dulce, todos juntos.</span></figcaption></figure>
+      <figure class="juego"><img src="img/sector-torta.jpg" width="720" height="720" loading="lazy" alt="Mesa de madera para la torta"><figcaption><b>Sector de la torta</b><span>El lugar para las velitas y la foto.</span></figcaption></figure>
+      <figure class="juego"><img src="img/sector-adultos.jpg" width="720" height="720" loading="lazy" alt="Mesas del sector de adultos"><figcaption><b>Sector de adultos</b><span>Separado, para charlar tranquilos.</span></figcaption></figure>
     </div>
   </div>
 </section>
@@ -543,19 +578,18 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
   <div class="wrap split">
     <div>
       <span class="eyebrow">Y además, llueva o no</span>
-      <h2>El cumple se hace igual. <span style="color:var(--naranja)">Llueva, truene o haga 38°.</span></h2>
-      <p class="lead">Festejar al aire libre es jugarse al pronóstico: una tormenta de verano o una ola de calor alcanzan para arruinar semanas de organización. Acá no.</p>
+      <h2>El cumple se hace igual. <span class="marca">Llueva, truene o haga 38°.</span></h2>
+      <p class="lead"><span class="fr">Festejar al aire libre es jugarse al pronóstico: una tormenta de verano o una ola de calor alcanzan para arruinar semanas de organización.</span> <span class="fr">Acá no.</span></p>
       <div class="clima-datos">
         <div><b>☔</b>Si llueve, se festeja</div>
         <div><b>🌡️</b>Climatizado en verano e invierno</div>
         <div><b>📅</b>Tu fecha queda firme</div>
       </div>
-      <p>El salón es cubierto y climatizado. No hay plan B que armar ni familias a las que avisar a último momento: la fecha que elegís es la fecha del cumple.</p>
+      <p><span class="fr">El salón es cubierto y climatizado.</span> <span class="fr">No hay plan B que armar ni familias a las que avisar a último momento: la fecha que elegís es la fecha del cumple.</span></p>
       <a class="btn" href="#calcular" data-cal="clima">Asegurá tu fecha</a>
     </div>
     <div>
-      <!-- [MATERIAL] Foto del salón: interior luminoso, idealmente con chicos jugando -->
-      <div class="ph p">📷 Foto: el salón por dentro<small>vertical 3:4 · que se vea cubierto y amplio</small></div>
+      <img class="foto-salon" src="img/salon.jpg" width="900" height="1200" loading="lazy" alt="El salón por dentro: cubierto, amplio y luminoso, con el laberinto y las mesas">
     </div>
   </div>
 </section>
@@ -570,35 +604,35 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
       <div>
         <h3>La experiencia</h3>
         <ul>
-          <li>Animación de los Guardabosques</li>
-          <li>Juegos y dinámicas según la edad</li>
-          <li>El Juego del Aljibe</li>
-          <li>Insignia y cartas coleccionables</li>
-          <li>Souvenirs y tarjeta de invitación digital</li>
-          <li>Mini disco y proyector</li>
+          <li><span class="em" aria-hidden="true">🤠</span>Animación de los Guardabosques</li>
+          <li><span class="em" aria-hidden="true">🎯</span>Juegos y dinámicas según la edad</li>
+          <li><span class="em" aria-hidden="true">🗝️</span>El Juego del Aljibe</li>
+          <li><span class="em" aria-hidden="true">🃏</span>Insignia y cartas coleccionables</li>
+          <li><span class="em" aria-hidden="true">🎁</span>Souvenirs y tarjeta de invitación digital</li>
+          <li><span class="em" aria-hidden="true">🪩</span>Mini disco y proyector</li>
         </ul>
       </div>
       <div>
         <h3>Para los chicos</h3>
         <ul>
-          <li>Bocaditos de pollo, pizza y bastones de papa al horno</li>
-          <li>Mesa dulce: mini arrocitas y alfajorcitos de maicena</li>
-          <li>Bebida libre: agua saborizada y agua</li>
-          <li>Coordinadores cada 15 chicos</li>
+          <li><span class="em" aria-hidden="true">🍕</span>Bocaditos de pollo, pizza y bastones de papa al horno</li>
+          <li><span class="em" aria-hidden="true">🍬</span>Mesa dulce: mini arrocitas y alfajorcitos de maicena</li>
+          <li><span class="em" aria-hidden="true">🧃</span>Bebida libre: agua saborizada y agua</li>
+          <li><span class="em" aria-hidden="true">🙋</span>Coordinadores cada 15 chicos</li>
         </ul>
       </div>
       <div>
         <h3>Para los grandes</h3>
         <ul>
-          <li>Sector propio, separado de los chicos</li>
-          <li>Café, té y mate</li>
-          <li>Camareros atendiendo</li>
-          <li>Juegos de mesa</li>
-          <li>Servicio de emergencias médicas</li>
+          <li><span class="em" aria-hidden="true">🛋️</span>Sector propio, separado de los chicos</li>
+          <li><span class="em" aria-hidden="true">☕</span>Café, té y mate</li>
+          <li><span class="em" aria-hidden="true">🤵</span>Camareros atendiendo</li>
+          <li><span class="em" aria-hidden="true">🎲</span>Juegos de mesa</li>
+          <li><span class="em" aria-hidden="true">🚑</span>Servicio de emergencias médicas</li>
         </ul>
       </div>
     </div>
-    <p class="trae"><b>Vos traés la torta, la comida de los adultos y su bebida. Todo lo demás está incluido.</b><br>¿Querés sumar un show de magia, burbujas o títeres? Te contamos por WhatsApp.</p>
+    <p class="trae"><b><span class="fr">Vos traés la torta, la comida de los adultos y su bebida.</span> Todo lo demás está incluido.</b><span class="fr">¿Querés sumar un show de magia, burbujas o títeres?</span> <span class="fr">Te contamos por WhatsApp.</span></p>
   </div>
 </section>
 
@@ -606,18 +640,19 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
 <section class="oscuro" id="pagos">
   <div class="wrap">
     <span class="eyebrow">Plan de pagos a tu medida</span>
-    <h2>Financialo en cuotas. <span style="color:var(--verde-claro)">Sin tarjeta.</span></h2>
-    <p class="lead">No tenés que pagar todo junto. Reservás con la seña y después vas pagando como quieras, en las cuotas que necesites. Lo único: el día del cumple tiene que estar todo saldado.</p>
+    <h2>Financialo en cuotas. <span class="fr" style="color:var(--verde-claro)">Sin tarjeta.</span></h2>
+    <p class="lead"><span class="fr">No tenés que pagar todo junto.</span> <span class="fr">Reservás con la seña y después vas pagando como quieras, en las cuotas que necesites.</span> <span class="fr">Lo único: el día del cumple tiene que estar todo saldado.</span></p>
     <div class="pagos">
       <div class="pago sena"><span class="cuando">Para reservar</span><div class="cuanto">$200.000</div><p>La seña asegura tu fecha y <b>congela el precio del paquete</b>: si después hay aumentos, a vos no te tocan.</p></div>
-      <div class="pago"><span class="cuando">Hasta el cumple</span><div class="cuanto">Vas pagando como quieras</div><p>En las cuotas y los montos que te queden cómodos. Sin tarjeta de crédito.</p></div>
-      <div class="pago"><span class="cuando">El día del cumple</span><div class="cuanto">Todo saldado</div><p>Ese día el total tiene que estar completo. Y vos, a disfrutar.</p></div>
+      <div class="pago"><span class="cuando">Hasta el cumple</span><div class="cuanto">Vas pagando como quieras</div><p><span class="fr">En las cuotas y los montos que te queden cómodos.</span> <span class="fr">Sin tarjeta de crédito.</span></p></div>
+      <div class="pago"><span class="cuando">El día del cumple</span><div class="cuanto">Todo saldado</div><p><span class="fr">Ese día el total tiene que estar completo.</span> <span class="fr">Y vos, a disfrutar.</span></p></div>
     </div>
     <div class="pagos-pie">
       <div class="ejemplo">
         <span class="cuando">Ejemplo · festejo de $750.000</span>
-        <p>Seña de <b>$200.000</b> y el resto (<b>$550.000</b>) en 2 pagos de $275.000, en 5 de $110.000 o como prefieras.</p>
-        <p class="letra-chica">Las cuotas son pagos parciales que hacés antes del evento. El día del festejo el total tiene que estar saldado. El precio promocional es abonando en efectivo; con tarjeta, por Mercado Pago, hay recargo.</p>
+        <p>Seña de <b>$200.000</b> y el resto (<b>$550.000</b>) en 2 pagos de $275.000, en 5 de $110.000 o&nbsp;como&nbsp;prefieras.</p>
+        <p class="amigo"><span class="fr">🧡 Encontramos juntos la forma de pago que mejor se adapte a vos.</span> <span class="fr">Lo que no queremos es que te quedes sin vivir la experiencia <span class="marca-txt">ZORRO, NO TE LO LLEVES!</span></span></p>
+        <p class="letra-chica"><span class="fr">Las cuotas son pagos parciales que hacés antes del evento.</span> <span class="fr">El día del festejo el total tiene que estar saldado.</span> <span class="fr">El precio promocional es abonando en efectivo; con tarjeta, por Mercado Pago, hay recargo.</span></p>
       </div>
       <a class="btn btn-verde" href="#calcular" data-cal="pagos">Calculá tu festejo y tus pagos</a>
     </div>
@@ -629,7 +664,7 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
   <div class="wrap">
     <span class="eyebrow">Lo que cuentan las familias</span>
     <h2>Mamás reales, cumples reales</h2>
-    <p class="lead">Sin actores: son familias que ya festejaron en Zorro.</p>
+    <p class="lead">Familias que ya festejaron en Zorro te cuentan cómo lo vivieron.</p>
     <div class="pruebas">
       <figure>
         <div class="vid" data-click>
@@ -655,10 +690,10 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
     <span class="eyebrow">Cómo reservar</span>
     <h2>De la idea a la fecha asegurada</h2>
     <div class="como">
-      <div><h3>Calculá tu festejo</h3><p>Elegí hasta 3 fechas posibles, el turno y cuántos invitados son. Ves el valor al instante.</p></div>
-      <div><h3>Te confirmamos la fecha</h3><p>Te escribimos por WhatsApp con tus datos ya cargados, sin repetir nada.</p></div>
-      <div><h3>Conocé el salón</h3><p>Si querés, vení a verlo antes. Es la mejor forma de imaginarte el cumple.</p></div>
-      <div><h3>Reservá con la seña</h3><p>La seña reserva tu fecha y congela el precio. El resto, en las cuotas que necesites.</p></div>
+      <div><span class="ic" aria-hidden="true">🧮</span><h3>Calculá tu festejo</h3><p><span class="fr">Elegí hasta 3 fechas posibles, el turno y cuántos invitados son.</span> <span class="fr">Ves el valor al instante.</span></p></div>
+      <div><span class="ic" aria-hidden="true">📅</span><h3>Te confirmamos la fecha</h3><p>Te escribimos por WhatsApp con tus datos ya cargados, sin repetir nada.</p></div>
+      <div><span class="ic" aria-hidden="true">👀</span><h3>Conocé el salón</h3><p><span class="fr">Si querés, vení a verlo antes.</span> <span class="fr">Es la mejor forma de imaginarte el cumple.</span></p></div>
+      <div><span class="ic" aria-hidden="true">🔒</span><h3>Reservá con la seña</h3><p><span class="fr">La seña reserva tu fecha y congela el precio.</span> <span class="fr">El resto, en las cuotas que necesites.</span></p></div>
     </div>
     <p style="margin-top:34px"><a class="btn" href="#calcular" data-cal="como">Empezar: calculá tu festejo</a></p>
   </div>
@@ -670,12 +705,11 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
     <div style="text-align:center"><span class="eyebrow">Preguntas frecuentes</span></div>
     <h2 style="text-align:center">Lo que nos preguntan antes de reservar</h2>
     <div class="faq">
-      <details><summary>¿Y si llueve o hace mucho calor?</summary><p>No pasa nada: el salón es cubierto y climatizado. El cumple se hace igual, con lluvia, viento o 38°.</p></details>
+      <details><summary>¿Y si llueve o hace mucho calor?</summary><p><span class="fr">No pasa nada: el salón es cubierto y climatizado.</span> <span class="fr">El cumple se hace igual, con lluvia, viento o 38°.</span></p></details>
       <details><summary>¿Para qué edades es?</summary><p>Para cumples de 1 a 12 años. Los juegos y las dinámicas se adaptan a la edad del cumpleañero. <!-- [CONFIRMAR] desde qué edad participan del Juego del Aljibe --></p></details>
-      <details><summary>¿Cuántos invitados entran?</summary><p>Hasta 90 personas entre chicos y adultos. El paquete base incluye hasta 30 chicos y 20 adultos (o 15 chicos y 35 adultos); si son más, se suma un adicional por persona.</p></details>
-      <details><summary>¿Qué pasa con la seña si tengo que cambiar la fecha?</summary><p>[CONFIRMAR política de cancelación y reprogramación de la seña]</p></details>
-      <details><summary>¿Puedo decorar o llevar piñata?</summary><p>Sí. Pueden entrar hasta 3 personas 15 minutos antes para decorar, con todo armado. Se puede usar cinta de papel o hilo. Si querés piñata, avisanos y traé las bolsitas. Por seguridad y limpieza no se permite papel picado, confeti, glitter, serpentina, espuma ni silbatos.</p></details>
-      <details><summary>¿Cómo se paga?</summary><p>Reservás con una seña de $200.000 por transferencia, que además congela el precio. El resto lo podés pagar en cuotas, sin tarjeta: vas haciendo pagos parciales como quieras y el día del festejo tiene que estar todo saldado. En efectivo tenés el precio promocional; con tarjeta, por Mercado Pago, hay recargo.</p></details>
+      <details><summary>¿Cuántos invitados entran?</summary><p><span class="fr">Hasta 90 personas entre chicos y adultos.</span> <span class="fr">El paquete base incluye hasta 30 chicos y 20 adultos (o 15 chicos y 35 adultos); si son más, se suma un adicional por persona.</span></p></details>
+      <details><summary>¿Puedo decorar o llevar piñata?</summary><p><span class="fr">Sí.</span> <span class="fr">Pueden entrar hasta 3 personas 15 minutos antes para decorar, con todo armado.</span> <span class="fr">Se puede usar cinta de papel o hilo.</span> <span class="fr">Si querés piñata, avisanos y traé las bolsitas.</span> <span class="fr">Por seguridad y limpieza no se permite papel picado, confeti, glitter, serpentina, espuma ni silbatos.</span></p></details>
+      <details><summary>¿Cómo se paga?</summary><p><span class="fr">Reservás con una seña de $200.000 por transferencia, que además congela el precio.</span> <span class="fr">El resto lo podés pagar en cuotas, sin tarjeta: vas haciendo pagos parciales como quieras y el día del festejo tiene que estar todo saldado.</span> <span class="fr">En efectivo tenés el precio promocional; con tarjeta, por Mercado Pago, hay recargo.</span></p></details>
       <details><summary>¿Dónde queda?</summary><p>En Av. Triunvirato 3662, Villa Urquiza, CABA.</p></details>
     </div>
   </div>
@@ -698,7 +732,7 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
 
 <footer>
   <div class="wrap">
-    <img src="img/logo.svg" alt="Zorro, No Te Lo Llevés!">
+    <img src="img/logo.svg" alt="ZORRO, NO TE LO LLEVES!">
     <div>Av. Triunvirato 3662, Villa Urquiza, CABA · <a href="privacidad/">Privacidad</a></div>
   </div>
 </footer>
@@ -709,7 +743,7 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
 <div class="aviso-cuotas" id="aviso-cuotas" role="complementary" aria-label="Financiación">
   <a href="#pagos">
     <span class="ac-ic" aria-hidden="true">💳</span>
-    <span class="ac-txt"><b>Financialo en cuotas, sin tarjeta</b><small>Reservás con $200.000 y pagás como quieras</small></span>
+    <span class="ac-txt"><b>Financialo en cuotas,<br>sin tarjeta</b><small>Reservás con $200.000 y pagás como quieras</small></span>
     <span class="ac-ir" aria-hidden="true">→</span>
   </a>
   <button type="button" class="ac-x" aria-label="Cerrar aviso">×</button>
@@ -891,12 +925,32 @@ document.addEventListener('play', function(e){
   document.querySelectorAll('video').forEach(function(o){ if (o !== e.target && !o.paused && !(o.muted && o.loop)) o.pause(); });
 }, true);
 
-/* Recorrido del hero: el botón pasa del adelanto mudo al video completo con sonido */
+/* Recorrido del hero: corre solo y mudo; el botón abre el video completo con sonido */
 (function(){
-  var box = document.getElementById('recorrido'), v = box.querySelector('video'), b = box.querySelector('.completo');
-  b.addEventListener('click', function(){
-    v.src = 'video/recorrido.mp4'; v.loop = false; v.muted = false; v.controls = true; b.hidden = true;
-    v.play().catch(function(){});
+  var fondo = document.querySelector('#recorrido video'), d = document.getElementById('recorrido-dlg'), v = d.querySelector('video');
+  function correr(){ if (fondo.paused && !d.open) fondo.play().catch(function(){}); }
+  /* algunos celulares (ahorro de batería) frenan el arranque automático: probamos de nuevo al primer toque */
+  correr(); ['touchstart', 'click', 'scroll'].forEach(function(t){ window.addEventListener(t, correr, { once: true, passive: true }); });
+  document.querySelector('#recorrido .completo').addEventListener('click', function(){
+    if (!v.src) v.src = 'video/recorrido.mp4';
+    d.showModal(); fondo.pause(); v.play().catch(function(){});
+  });
+  function cerrarVideo(){ v.pause(); if (d.open) d.close(); correr(); }
+  d.querySelector('.cal-x').addEventListener('click', cerrarVideo);
+  d.addEventListener('click', function(e){ if (e.target === d) cerrarVideo(); });
+  d.addEventListener('close', cerrarVideo); /* tecla Escape o botón atrás */
+})();
+
+/* Sin palabras colgadas: las últimas palabras de cada texto viajan juntas al renglón siguiente */
+(function sinColgadas(){
+  document.querySelectorAll('main p, main .fr, main li, main figcaption span, main .giro, main h3').forEach(function(el){
+    var n = el.lastChild;
+    if (!n || n.nodeType !== 3) return;
+    var t = n.nodeValue.replace(/\s+$/, ''), p = t.split(' ');
+    if (p.length < 4) return;
+    var cola = p.pop(); cola = p.pop() + '\u00a0' + cola;
+    if (cola.length < 10 && p.length > 2) cola = p.pop() + '\u00a0' + cola;
+    if (cola.length < 26) n.nodeValue = p.join(' ') + ' ' + cola;
   });
 })();
 
