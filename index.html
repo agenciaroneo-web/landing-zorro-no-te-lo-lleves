@@ -407,6 +407,13 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
 .precio .det{color:var(--gris);font-size:15px;margin:0}
 .precio .sena{margin-top:14px;padding-top:14px;border-top:1px dashed var(--linea);display:flex;justify-content:space-between;gap:12px;font-size:15px}
 .precio .sena b{font-size:17px}
+.precio .dentro{margin-top:14px;background:var(--petroleo-suave);border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.4;color:var(--petroleo-osc)}
+.precio .dentro h4{font:800 18px/1.2 var(--titulos);margin:0 0 4px;color:var(--petroleo-osc)}
+.precio .dentro p{margin:0;padding:7px 0 7px 32px;position:relative;text-wrap:balance}
+.precio .dentro p + p{border-top:1px solid rgba(0,104,115,.14)}
+.precio .dentro b{display:block}
+.precio .traes{margin:10px 0 0;padding:0 16px;font-size:15px;line-height:1.4;color:var(--gris);text-wrap:balance}
+.precio .dentro i{position:absolute;left:0;top:7px;font-style:normal;font-size:19px;line-height:1.3}
 .precio ul{margin:12px 0 0;padding-left:20px;font-size:14px;color:var(--gris)}
 .res{text-align:center;padding:10px 0}
 .res .ic{font-size:54px;line-height:1;margin-bottom:10px}
@@ -1356,6 +1363,17 @@ form.querySelectorAll('[data-sig]').forEach(function(b){ b.addEventListener('cli
 }); });
 form.querySelectorAll('[data-ant]').forEach(function(b){ b.addEventListener('click', function(){ mostrarPaso(paso - 1); }); });
 
+/* Resumen de lo que incluye, al lado del precio: mucha gente mira el valor y no lee la página */
+function queIncluye(esManana){
+  function fila(em, t, x){ return '<p><i aria-hidden="true">' + em + '</i><b>' + t + '</b>' + x + '</p>'; }
+  return '<div class="dentro"><h4>Esto ya está incluido</h4>' +
+    fila('⏰', esManana ? '2 horas de festejo' : '2 horas y media de festejo', 'Coordinan los Guardabosques.') +
+    fila('🦊', 'La experiencia', 'Juegos según la edad, Juego del Aljibe, mini disco, cartas y souvenirs.') +
+    fila('🍕', 'Para los chicos', esManana ? 'Mini arrocitas, alfajorcitos de maicena y agua saborizada. No incluye nuggets ni pizza.' : 'Pollo, pizza, papas al horno, mesa dulce y bebida.') +
+    fila('☕', 'Para los grandes', 'Sector propio, café, té y mate.') +
+    '</div><p class="traes"><b>Vos solo traés:</b> la torta, y la comida y bebida de los adultos.</p>';
+}
+
 /* Paso 4: la cotización */
 function cotizar(){
   var tipo = valor('tipo_evento'), d = leerFecha(valor('fecha_1')), turno = valor('turno');
@@ -1386,9 +1404,9 @@ function cotizar(){
         '<div class="sena"><span>Seña para reservar y <b>congelar el precio</b></span><b>' + fmt(SENA) + '</b></div>' +
         '<div class="sena" style="border-top:0;margin-top:0;padding-top:8px"><span>Después, el resto en efectivo</span><b>en cuotas, sin tarjeta</b></div>';
     }
-    html += '<ul>' + (c.tarifa === 'manana' ? '<li>2 h de festejo, Juego del Aljibe y cartas.</li><li>Para los chicos: mini arrocitas, alfajorcitos de maicena y agua saborizada.</li><li>No incluye nuggets ni pizza.</li>' : '<li>2 h 30 de festejo con todo incluido, Juego del Aljibe y cartas.</li>') +
-      (c.base ? '<li>' + n + ' chicos y ' + a + ' adultos: entra en el paquete base.</li>' : '<li>' + n + ' chicos y ' + a + ' adultos: sumamos staff extra y se abona un adicional por persona, que te confirmamos.</li>') +
+    html += '<ul>' + (c.base ? '<li>' + n + ' chicos y ' + a + ' adultos: entra en el paquete base.</li>' : '<li>' + n + ' chicos y ' + a + ' adultos: sumamos staff extra y se abona un adicional por persona, que te confirmamos.</li>') +
       '<li>Si la fecha es feriado, la tarifa puede cambiar.</li></ul>';
+    html = html.replace('<div class="sena">', function(m){ return queIncluye(c.tarifa === 'manana') + m; });
   }
   box.innerHTML = html; cotizacion = c;
 }
