@@ -381,7 +381,7 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
 .cal-mes b{font:800 18px var(--titulos);text-transform:capitalize}
 .cal-mes button{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--linea);background:#fff;font:800 20px var(--texto);color:var(--petroleo);cursor:pointer}
 .cal-mes button:disabled{opacity:.3;cursor:default}
-.cal-sem,.cal-grilla{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-sem,.cal-grilla{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
 .cal-sem span{font-size:12px;font-weight:800;color:var(--gris-tenue);text-transform:uppercase;padding:2px 0}
 .cal-grilla button{height:44px;border:0;border-radius:12px;background:transparent;font:700 16px var(--texto);color:var(--tinta);cursor:pointer;position:relative}
 .cal-grilla button:hover:not(:disabled){background:var(--petroleo-suave)}
@@ -389,9 +389,19 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
 .cal-grilla button.finde:not(:disabled){color:var(--petroleo)}
 .cal-grilla button.sel,.cal-grilla button.sel.finde{background:var(--petroleo);color:#fff}
 .cal-grilla button.sel i{position:absolute;top:2px;right:4px;font:800 10px var(--texto);font-style:normal;color:#FFB48A}
-.elegidas{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;min-height:38px}
-.elegidas button{display:inline-flex;align-items:center;gap:8px;background:var(--petroleo-suave);border:1.5px solid var(--petroleo);color:var(--petroleo-osc);border-radius:999px;padding:7px 12px;font:700 14px var(--texto);cursor:pointer}
-.elegidas button b{font-weight:800}
+.elegidas{display:grid;gap:12px;margin-top:14px}
+.dia{background:#fff;border:1.5px solid var(--linea);border-radius:16px;padding:14px}
+.dia-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-size:15px}
+.dia-top b{color:var(--petroleo-osc);font-size:16px}
+.dia-top small{display:block;color:var(--gris-tenue);font-weight:600;font-size:13px}
+.dia-top button{border:0;background:none;color:var(--gris);font:700 14px var(--texto);text-decoration:underline;cursor:pointer;padding:8px 2px}
+.dia .opciones{display:grid;grid-template-columns:1fr 1fr}
+.dia .opciones label{min-width:0}
+.dia .opciones span{display:block;border-radius:14px;padding:10px 12px;height:100%}
+.opts{margin-top:14px;border-top:1px dashed var(--linea);padding-top:12px;font-size:15px}
+.opts p{display:flex;justify-content:space-between;gap:12px;margin:0;padding:5px 0}
+.opts p b{white-space:nowrap}
+.opts small{display:block;color:var(--gris);font-size:14px;line-height:1.4;margin-top:4px;text-wrap:balance}
 .elegidas .vacio{color:var(--gris-tenue);font-size:14px;align-self:center}
 .contador{display:flex;align-items:center;gap:10px}
 .contador button{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--linea);background:#fff;font:800 22px var(--texto);color:var(--petroleo);cursor:pointer}
@@ -875,7 +885,7 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
       <!-- PASO 2 -->
       <div class="paso" data-paso="2" hidden>
         <h3>¿Cuándo te gustaría festejar?</h3>
-        <p class="ayuda">Paso 2 de 4 · Tocá hasta 3 fechas posibles y te confirmamos cuál está libre.</p>
+        <p class="ayuda">Paso 2 de 4 · Tocá hasta 3 fechas posibles y elegí un horario para cada una.</p>
         <div class="campo">
           <div class="calendario">
             <div class="cal-mes"><button type="button" data-mes="-1" aria-label="Mes anterior">‹</button><b id="cal-mes-titulo"></b><button type="button" data-mes="1" aria-label="Mes siguiente">›</button></div>
@@ -883,16 +893,7 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
             <div class="cal-grilla" id="cal-grilla"></div>
           </div>
           <div class="elegidas" id="elegidas" aria-live="polite"></div>
-          <input type="hidden" name="fecha_1"><input type="hidden" name="fecha_2"><input type="hidden" name="fecha_3">
-        </div>
-        <div class="campo">
-          <span class="lbl">¿En qué turno?</span>
-          <div class="opciones" id="turnos">
-            <label><input type="radio" name="turno" value="mañana"><span>Mañana<small>9:30 · sáb, dom y feriados</small></span></label>
-            <label><input type="radio" name="turno" value="mediodía"><span>Mediodía<small>12:30</small></span></label>
-            <label><input type="radio" name="turno" value="tarde"><span>Tarde<small>16:00</small></span></label>
-            <label><input type="radio" name="turno" value="noche"><span>Noche<small>19:30 · sáb, dom y feriados</small></span></label>
-          </div>
+          <input type="hidden" name="fecha_1"><input type="hidden" name="fecha_2"><input type="hidden" name="fecha_3"><input type="hidden" name="turno">
         </div>
         <p class="cal-error" role="alert"></p>
         <div class="cal-nav"><button type="button" class="btn btn-sec" data-ant>Atrás</button><button type="button" class="btn" data-sig>Siguiente</button></div>
@@ -993,17 +994,30 @@ function fmt(n){ return '$' + n.toLocaleString('es-AR'); }
 var DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 function leerFecha(v){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
 function fechaCorta(d){ return DIAS[d.getDay()].slice(0,3) + ' ' + ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2); }
-/* Tarifa según el día de la 1ª fecha y el turno (los feriados se ajustan por WhatsApp). */
+/* Feriados nacionales: valen como fin de semana. ACTUALIZAR CADA AÑO (sin puentes turísticos: se confirman por WhatsApp). */
+var FERIADOS = ['2026-12-25', '2027-01-01', '2027-02-08', '2027-02-09', '2027-03-24', '2027-03-26', '2027-04-02', '2027-05-01', '2027-05-25', '2027-06-20', '2027-06-21',
+  '2027-07-09', '2027-08-16', '2027-10-11', '2027-11-20', '2027-12-08', '2027-12-25'];
+function esFeriado(d){ return FERIADOS.indexOf(iso(d)) > -1; }
+function esFinde(d){ return d.getDay() === 0 || d.getDay() === 6 || esFeriado(d); }
+/* Horarios según el día (Yamila, 24/12/2026). Los de egresaditos son los de la página de presupuestos. */
+function turnosDe(d){
+  var egr = valor('tipo_evento') === 'egresaditos';
+  if (esFinde(d)) return egr ? [['mediodía', 'Mediodía', '12:00'], ['noche', 'Tarde-noche', '19:30']] :
+    [['mañana', 'Mañana', '9:30 · 2 horas'], ['mediodía', 'Mediodía', '12:30'], ['tarde', 'Tarde', '16:00'], ['noche', 'Tarde-noche', '19:30']];
+  return [['mediodía', 'Mediodía', 'Inicio hasta 13:30'], ['tarde', 'Tarde', 'Inicio: 14 a 18:30']];
+}
+function nombreTurno(t){ return t === 'noche' ? 'tarde-noche' : t; }
+/* Tarifa de cada fecha, con las mismas reglas que presupuestos.zorronotelolleves.com */
 function tarifa(d, turno){
-  var dow = d.getDay(), finde = dow === 0 || dow === 6;
-  if (finde) {
-    if (turno === 'mañana') return 'manana';                 /* turno mañana 9:30 FDS: promo desayuno de 2 h */
-    if (turno === 'noche' && dow === 0) return 'semana_t';   /* último turno del domingo previo a día hábil */
+  if (esFinde(d)) {
+    if (turno === 'mañana') return 'manana';                 /* promo desayuno, 2 h */
+    var sig = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+    if (turno === 'noche' && d.getDay() !== 6 && !esFinde(sig)) return 'semana_t'; /* domingo o feriado 19:30, previo a día hábil */
     return 'fds';
   }
-  if (turno === 'mañana' || turno === 'noche') return null;  /* solo fines de semana y feriados */
+  if (turno === 'mañana' || turno === 'noche') return null;
   if (turno === 'mediodía') return 'semana_m';
-  return dow === 5 ? 'fds' : 'semana_t';                      /* viernes tarde = tarifa de fin de semana */
+  return d.getDay() === 5 ? 'fds' : 'semana_t';              /* viernes tarde = tarifa de fin de semana */
 }
 var NOMBRE_TARIFA = { fds: 'viernes tarde, sábado, domingo o feriado', semana_t: 'lunes a jueves por la tarde', semana_m: 'promo mediodía', manana: 'promo desayuno' };
 
@@ -1277,11 +1291,12 @@ function actualizarTipo(){
   document.getElementById('campo-homenajeado').hidden = t === 'egresaditos';
   document.getElementById('lbl-ninos').textContent = t === 'egresaditos' ? 'Egresaditos' : 'Chicos';
 }
-form.querySelectorAll('input[name="tipo_evento"]').forEach(function(r){ r.addEventListener('change', actualizarTipo); });
+form.querySelectorAll('input[name="tipo_evento"]').forEach(function(r){ r.addEventListener('change', function(){ actualizarTipo(); calPintar(); }); });
 
 /* Paso 2: calendario propio (día/mes en español). Desde mañana hasta un año. Hasta 3 fechas, en el orden en que se tocan. */
 var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 var calElegidas = [], calMes = null;
+var calTurnos = {}; /* fecha -> turno elegido */
 var calHoy = new Date(), calMin = new Date(calHoy.getFullYear(), calHoy.getMonth(), calHoy.getDate() + 1), calMax = new Date(calHoy.getFullYear() + 1, calHoy.getMonth(), calHoy.getDate());
 function iso(d){ return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function calPintar(){
@@ -1294,16 +1309,35 @@ function calPintar(){
   for (var dd = 1; dd <= dias; dd++) {
     var f = new Date(y, m, dd), id = iso(f), pos = calElegidas.indexOf(id), dow = f.getDay();
     var off = f < calMin || f > calMax;
-    html += '<button type="button" data-f="' + id + '"' + (off ? ' disabled' : '') + ' class="' + (dow === 0 || dow === 6 ? 'finde ' : '') + (pos > -1 ? 'sel' : '') + '"' +
-      ' aria-label="' + DIAS[dow] + ' ' + dd + ' de ' + MESES[m] + (pos > -1 ? ', opción ' + (pos + 1) : '') + '" aria-pressed="' + (pos > -1) + '">' + dd + (pos > -1 ? '<i>' + (pos + 1) + '</i>' : '') + '</button>';
+    html += '<button type="button" data-f="' + id + '"' + (off ? ' disabled' : '') + ' class="' + (esFinde(f) ? 'finde ' : '') + (pos > -1 ? 'sel' : '') + '"' +
+      ' aria-label="' + DIAS[dow] + ' ' + dd + ' de ' + MESES[m] + (esFeriado(f) ? ', feriado' : '') + (pos > -1 ? ', opción ' + (pos + 1) : '') + '" aria-pressed="' + (pos > -1) + '">' + dd + (pos > -1 ? '<i>' + (pos + 1) + '</i>' : '') + '</button>';
   }
   g.innerHTML = html;
-  var el = document.getElementById('elegidas');
-  el.innerHTML = calElegidas.length ? calElegidas.map(function(id, n){ return '<button type="button" data-quitar="' + id + '" aria-label="Sacar ' + fechaCorta(leerFecha(id)) + '"><b>' + (n + 1) + 'ª</b> ' + fechaCorta(leerFecha(id)) + ' ✕</button>'; }).join('')
-    : '<span class="vacio">Todavía no elegiste fechas.</span>';
+  diasPintar();
   ['fecha_1','fecha_2','fecha_3'].forEach(function(n, k){ form.elements[n].value = calElegidas[k] || ''; });
+  turnoGuardar();
 }
-function calReset(){ calElegidas = []; calMes = new Date(calMin.getFullYear(), calMin.getMonth(), 1); calPintar(); }
+/* Cada fecha elegida muestra solo los horarios de ese día */
+function diasPintar(){
+  document.getElementById('elegidas').innerHTML = calElegidas.length ? calElegidas.map(function(id, n){
+    var d = leerFecha(id), lista = turnosDe(d);
+    if (!lista.some(function(t){ return t[0] === calTurnos[id]; })) delete calTurnos[id];
+    return '<div class="dia" role="group" aria-label="Horario para el ' + fechaCorta(d) + '"><div class="dia-top"><span><b>' + (n + 1) + 'ª opción · ' + fechaCorta(d) + '</b><small>' +
+      (esFeriado(d) ? 'Feriado · ' : '') + 'Elegí el horario</small></span><button type="button" data-quitar="' + id + '" aria-label="Sacar ' + fechaCorta(d) + '">Sacar</button></div><div class="opciones">' +
+      lista.map(function(t){ return '<label><input type="radio" name="t_' + id + '" value="' + t[0] + '"' + (calTurnos[id] === t[0] ? ' checked' : '') + '><span>' + t[1] + '<small>' + t[2] + '</small></span></label>'; }).join('') + '</div></div>';
+  }).join('') : '<span class="vacio">Todavía no elegiste fechas.</span>';
+}
+/* "turno" viaja al panel como texto: uno solo si coinciden, o en el orden de las fechas */
+function turnoGuardar(){
+  var l = calElegidas.map(function(id){ return calTurnos[id] ? nombreTurno(calTurnos[id]) : ''; });
+  form.elements.turno.value = l.every(function(t){ return t === l[0]; }) ? (l[0] || '') : l.join(' / ');
+}
+document.getElementById('elegidas').addEventListener('change', function(e){
+  if (e.target.type !== 'radio') return;
+  calTurnos[e.target.name.slice(2)] = e.target.value; turnoGuardar();
+  form.querySelector('[data-paso="2"] .cal-error').textContent = '';
+});
+function calReset(){ calElegidas = []; calTurnos = {}; calMes = new Date(calMin.getFullYear(), calMin.getMonth(), 1); calPintar(); }
 document.getElementById('cal-grilla').addEventListener('click', function(e){
   var b = e.target.closest('button[data-f]'); if (!b || b.disabled) return;
   var id = b.dataset.f, pos = calElegidas.indexOf(id), err = form.querySelector('[data-paso="2"] .cal-error');
@@ -1345,8 +1379,10 @@ function validar(n){
   if (n === 2) {
     var d = leerFecha(valor('fecha_1'));
     if (!d) msg = 'Tocá al menos una fecha posible en el calendario.';
-    else if (!valor('turno')) msg = 'Elegí un turno.';
-    else if (valor('tipo_evento') !== 'egresaditos' && !tarifa(d, valor('turno'))) msg = 'Los turnos de mañana y de noche son solo sábados, domingos y feriados. Elegí mediodía o tarde, o cambiá la fecha.';
+    else {
+      var falta = calElegidas.filter(function(id){ return !calTurnos[id]; })[0];
+      if (falta) msg = 'Elegí un horario para el ' + fechaCorta(leerFecha(falta)) + '.';
+    }
   }
   if (n === 3) { if (Number(valor('ninos')) < 1) msg = 'Poné cuántos chicos calculás.'; }
   if (n === 4) {
@@ -1369,14 +1405,14 @@ function queIncluye(esManana){
   return '<div class="dentro"><h4>Esto ya está incluido</h4>' +
     fila('⏰', esManana ? '2 horas de festejo' : '2 horas y media de festejo', 'Coordinan los Guardabosques.') +
     fila('🦊', 'La experiencia', 'Juegos según la edad, Juego del Aljibe, mini disco, cartas y souvenirs.') +
-    fila('🍕', 'Para los chicos', esManana ? 'Mini arrocitas, alfajorcitos de maicena y agua saborizada. No incluye nuggets ni pizza.' : 'Pollo, pizza, papas al horno, mesa dulce y bebida.') +
+    fila('🍕', 'Para los chicos', esManana ? 'Mini arrocitas, alfajorcitos de maicena y agua saborizada. No incluye bocaditos de pollo ni pizza.' : 'Bocaditos de pollo, pizza, papas al horno, mesa dulce y bebida.') +
     fila('☕', 'Para los grandes', 'Sector propio, café, té y mate.') +
     '</div><p class="traes"><b>Vos solo traés:</b> la torta, y la comida y bebida de los adultos.</p>';
 }
 
 /* Paso 4: la cotización */
 function cotizar(){
-  var tipo = valor('tipo_evento'), d = leerFecha(valor('fecha_1')), turno = valor('turno');
+  var tipo = valor('tipo_evento'), d = leerFecha(valor('fecha_1')), turno = calTurnos[valor('fecha_1')];
   var n = Number(valor('ninos')), a = Number(valor('adultos')), box = document.getElementById('precio');
   var c = { tipo: tipo, tarifa: '', total: 0, sena: 0, base: true, temporada: '' };
   var html = '';
@@ -1389,24 +1425,34 @@ function cotizar(){
   } else {
     var tabla = !PRECIOS ? null : esBautismo() ? PRECIOS.bautismo : Number(valor('edad_cumple')) >= 9 ? PRECIOS.cumple_9a12 : PRECIOS.cumple;
     var t = tabla && tabla[d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2)];
+    var precioDe = function(f, tr){ var x = tabla && tabla[f.getFullYear() + '-' + ('0' + (f.getMonth() + 1)).slice(-2)]; return x ? x[tarifa(f, tr)] : 0; };
     c.tarifa = tarifa(d, turno); c.base = entraEnBase(n, a);
     if (t) {
       c.total = t[c.tarifa]; c.sena = SENA; c.temporada = t.label;
-      html = '<div class="et">Tu festejo · <span style="white-space:nowrap">' + fechaCorta(d) + ' · ' + turno + '</span></div>' +
+      html = '<div class="et">Tu festejo · <span style="white-space:nowrap">' + fechaCorta(d) + ' · ' + nombreTurno(turno) + '</span></div>' +
         (t.antes && t.antes[c.tarifa] > c.total ? '<p class="det" style="margin:6px 0 0"><s>Antes ' + fmt(t.antes[c.tarifa]) + '</s><br><b>' + t.etiqueta + '</b></p>' : '') +
         '<div class="monto">' + fmt(c.total) + '</div>' +
         '<p class="det">Paquete base en efectivo, ' + t.label + ', tarifa ' + NOMBRE_TARIFA[c.tarifa] + '.</p>' + (t.aviso ? '<p class="det">' + t.aviso + '.</p>' : '') +
         '<div class="sena"><span>Seña para reservar y <b>congelar el precio</b></span><b>' + fmt(SENA) + '</b></div>' +
         '<div class="sena" style="border-top:0;margin-top:0;padding-top:8px"><span>El resto, <b>en efectivo y en cuotas</b></span><b style="white-space:nowrap;text-align:right">' + fmt(c.total - SENA) + '<small style="display:block;font-size:13px;font-weight:600">ej.: 2 × ' + fmt(Math.round((c.total - SENA) / 2)) + '</small></b></div>';
     } else {
-      html = '<div class="et">Tu festejo · <span style="white-space:nowrap">' + fechaCorta(d) + ' · ' + turno + '</span></div><div class="monto" style="font-size:30px">' + (PRECIOS === null ? 'Buscando el valor…' : 'Valor a confirmar') + '</div>' +
+      html = '<div class="et">Tu festejo · <span style="white-space:nowrap">' + fechaCorta(d) + ' · ' + nombreTurno(turno) + '</span></div><div class="monto" style="font-size:30px">' + (PRECIOS === null ? 'Buscando el valor…' : 'Valor a confirmar') + '</div>' +
         '<p class="det">' + (PRECIOS === null ? 'Un segundo, estamos trayendo los precios de hoy.' : 'Te pasamos el valor para esa fecha por WhatsApp.') + '</p>' +
         '<div class="sena"><span>Seña para reservar y <b>congelar el precio</b></span><b>' + fmt(SENA) + '</b></div>' +
         '<div class="sena" style="border-top:0;margin-top:0;padding-top:8px"><span>Después, el resto en efectivo</span><b>en cuotas, sin tarjeta</b></div>';
     }
+    /* Si eligió más de una fecha, cada una con su horario y su valor */
+    var ops = '';
+    if (calElegidas.length > 1) {
+      var man = calElegidas.filter(function(id){ return calTurnos[id] === 'mañana'; }).length;
+      ops = '<div class="opts"><b>El valor de cada opción</b>' + calElegidas.map(function(id, k){
+        var f = leerFecha(id), v = precioDe(f, calTurnos[id]);
+        return '<p><span>' + (k + 1) + 'ª · ' + fechaCorta(f) + ' · ' + nombreTurno(calTurnos[id]) + '</span><b>' + (v ? fmt(v) : 'a confirmar') + '</b></p>';
+      }).join('') + (man && man < calElegidas.length ? '<small>El turno mañana dura 2 horas y tiene menú de desayuno. Los demás duran 2 horas y media, con bocaditos de pollo, pizza y papas.</small>' : '') + '</div>';
+    }
     html += '<ul>' + (c.base ? '<li>' + n + ' chicos y ' + a + ' adultos: entra en el paquete base.</li>' : '<li>' + n + ' chicos y ' + a + ' adultos: sumamos staff extra y se abona un adicional por persona, que te confirmamos.</li>') +
-      '<li>Si la fecha es feriado, la tarifa puede cambiar.</li></ul>';
-    html = html.replace('<div class="sena">', function(m){ return queIncluye(c.tarifa === 'manana') + m; });
+      (calElegidas.some(function(id){ return !esFinde(leerFecha(id)); }) ? '<li>Si la fecha cae en un puente, la tarifa puede cambiar.</li>' : '') + '</ul>';
+    html = html.replace('<div class="sena">', function(m){ return ops + queIncluye(c.tarifa === 'manana') + m; });
   }
   box.innerHTML = html; cotizacion = c;
 }
@@ -1458,7 +1504,7 @@ form.addEventListener('submit', function(e){
     ? 'el cumple ' + (lead.edad_cumple === '1' ? 'de 1 año' : 'de ' + lead.edad_cumple + ' años') + (lead.homenajeado ? ' de ' + lead.homenajeado : '')
     : lead.tipo_evento === 'egresaditos' ? 'un egresaditos' : 'un ' + lead.tipo_evento + (lead.homenajeado ? ' de ' + lead.homenajeado : '');
   var texto = '¡Hola! Soy ' + lead.nombre + '. Quiero festejar ' + quien + ' en Zorro 🦊\n' +
-    '📅 Fechas posibles: ' + fechas.map(fechaCorta).join(' / ') + ' (turno ' + lead.turno + ')\n' +
+    '📅 Fechas posibles: ' + fechas.map(function(f){ return fechaCorta(f) + ' (' + nombreTurno(calTurnos[iso(f)]) + ')'; }).join(' / ') + '\n' +
     '👧 ' + lead.ninos + (lead.tipo_evento === 'egresaditos' ? ' egresaditos' : ' chicos y ' + lead.adultos + ' adultos') + '\n' +
     (lead.precio_estimado ? '💰 En la web me dio ' + fmt(lead.precio_estimado) + '\n' : '') +
     '¿Tienen alguna de esas fechas libre?';
