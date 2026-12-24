@@ -960,6 +960,7 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
   </form>
 </dialog>
 
+<script src="festejo.js" defer></script>
 <script>
 /* =====================================================================
    CONFIGURACIÓN. Los precios NO se tocan acá: salen de presupuestos.zorronotelolleves.com (los actualiza Yamila)
@@ -1278,7 +1279,7 @@ function abrir(o){
   evento('CalificadorVisto', { content_name: origen });
 }
 function cerrar(){ if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
-document.querySelectorAll('[data-cal]').forEach(function(el){ el.addEventListener('click', function(e){ e.preventDefault(); abrir(el.dataset.cal); }); });
+document.querySelectorAll('[data-cal]').forEach(function(el){ el.addEventListener('click', function(e){ e.preventDefault(); abrir(el.dataset.cal); if (window.destello) destello(el); }); });
 /* Desde la web institucional (…/#calcular-web) la calculadora se abre sola y el origen queda como "web" */
 window.addEventListener('load', function(){ if (location.hash === '#calcular-web') { abrir('web'); history.replaceState(null, '', location.href.split('#')[0]); } });
 form.querySelectorAll('[data-cerrar]').forEach(function(b){ b.addEventListener('click', cerrar); });
@@ -1528,8 +1529,10 @@ form.addEventListener('submit', function(e){
   function contacto(){ if (!contactado) { contactado = true; evento('Contact', { content_name: origen }); } }
   a.onclick = contacto;
   contacto();
-  if (celular) setTimeout(function(){ location.href = a.href; }, 600);
-  else window.open(a.href, '_blank', 'noopener');
+  /* Festejo: se ve un instante antes de abrir WhatsApp y sigue cuando la persona vuelve a la página */
+  if (window.zorritos) zorritos();
+  if (celular) setTimeout(function(){ location.href = a.href; }, 1500);
+  else setTimeout(function(){ window.open(a.href, '_blank', 'noopener'); }, 900);
 });
 </script>
 </body>
