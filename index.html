@@ -692,7 +692,7 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
   <div class="wrap">
     <span class="eyebrow">Una sola contratación</span>
     <h2>Todo lo que incluye tu festejo</h2>
-    <p class="lead">2 horas y media de cumple, con todo resuelto.</p>
+    <p class="lead"><span class="fr">2 horas y media de cumple, más 30 minutos de tolerancia.</span> <span class="fr">Con todo resuelto.</span></p>
     <div class="incluye">
       <div>
         <h3>La experiencia</h3>
@@ -700,15 +700,16 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
           <li><span class="em" aria-hidden="true">🤠</span>Coordinación de los Guardabosques</li>
           <li><span class="em" aria-hidden="true">🎯</span>Juegos y dinámicas según la edad</li>
           <li><span class="em" aria-hidden="true">🗝️</span>El Juego del Aljibe</li>
-          <li><span class="em" aria-hidden="true">🃏</span>Insignia y cartas coleccionables</li>
+          <li><span class="em" aria-hidden="true">🃏</span>Insignia para el cumpleañero y cartas coleccionables</li>
           <li><span class="em" aria-hidden="true">🎁</span>Souvenirs y tarjeta de invitación digital</li>
           <li><span class="em" aria-hidden="true">🪩</span>Mini disco y proyector</li>
+          <li><span class="em" aria-hidden="true">📸</span>Fotos y video de tu festejo</li>
         </ul>
       </div>
       <div>
         <h3>Para los chicos</h3>
         <ul>
-          <li><span class="em" aria-hidden="true">🍕</span>Bocaditos de pollo, pizza y bastones de papa al horno</li>
+          <li><span class="em" aria-hidden="true">🍕</span><span>Bocaditos de pollo, pizza y bastones de papa al horno<small style="display:block;opacity:.8;text-wrap:balance">De 9 a 12 años: pizza y bastones de papa.</small></span></li>
           <li><span class="em" aria-hidden="true">🍬</span>Mesa dulce: mini arrocitas y alfajorcitos de maicena</li>
           <li><span class="em" aria-hidden="true">🧃</span>Bebida libre: agua saborizada y agua</li>
           <li><span class="em" aria-hidden="true">🙋</span>Coordinadores cada 15 chicos</li>
@@ -718,7 +719,7 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
         <h3>Para los grandes</h3>
         <ul>
           <li><span class="em" aria-hidden="true">🛋️</span>Sector propio, cerquita de los chicos</li>
-          <li><span class="em" aria-hidden="true">☕</span>Café, té y mate</li>
+          <li><span class="em" aria-hidden="true">☕</span>Café, té, mate y agua</li>
           <li><span class="em" aria-hidden="true">🤵</span>Camareros atendiendo</li>
           <li><span class="em" aria-hidden="true">🎲</span>Juegos de mesa</li>
           <li><span class="em" aria-hidden="true">🚑</span>Servicio de emergencias médicas</li>
@@ -1400,17 +1401,22 @@ form.querySelectorAll('[data-sig]').forEach(function(b){ b.addEventListener('cli
 form.querySelectorAll('[data-ant]').forEach(function(b){ b.addEventListener('click', function(){ mostrarPaso(paso - 1); }); });
 
 /* Resumen de lo que incluye, al lado del precio: mucha gente mira el valor y no lee la página */
+/* Lo que incluye cada festejo, igual que en presupuestos.zorronotelolleves.com (revisado 24/12/2026). Si cambia allá, cambiarlo acá. */
 function queIncluye(esManana){
   function fila(em, t, x){ return '<p><i aria-hidden="true">' + em + '</i><b>' + t + '</b>' + x + '</p>'; }
+  var egr = valor('tipo_evento') === 'egresaditos', baut = esBautismo(), grande = valor('tipo_evento') === 'cumpleaños' && Number(valor('edad_cumple')) >= 9;
+  var dulce = 'mini arrocitas, alfajorcitos de maicena, agua saborizada y agua.';
+  var chicos = esManana ? 'Mini arrocitas, alfajorcitos de maicena, agua saborizada y agua. No incluye bocaditos de pollo ni pizza.' :
+    (grande ? 'Pizza, bastones de papa al horno, ' : 'Bocaditos de pollo, pizza, bastones de papa al horno, ') + dulce;
   return '<div class="dentro"><h4>Esto ya está incluido</h4>' +
-    fila('⏰', esManana ? '2 horas de festejo' : '2 horas y media de festejo', 'Coordinan los Guardabosques.') +
-    fila('🦊', 'La experiencia', 'Juegos según la edad, Juego del Aljibe, mini disco, cartas y souvenirs.') +
-    fila('🍕', 'Para los chicos', esManana ? 'Mini arrocitas, alfajorcitos de maicena y agua saborizada. No incluye bocaditos de pollo ni pizza.' : 'Bocaditos de pollo, pizza, papas al horno, mesa dulce y bebida.') +
-    fila('☕', 'Para los grandes', 'Sector propio, café, té y mate.') +
-    '</div><p class="traes"><b>Vos solo traés:</b> la torta, y la comida y bebida de los adultos.</p>';
+    fila('⏰', egr ? '3 horas de festejo' : esManana ? '2 horas de festejo' : '2 horas y media de festejo', (esManana ? '' : 'Más 30 minutos de tolerancia. ') + 'Coordinan los Guardabosques.') +
+    fila('🦊', 'La experiencia', egr ? 'Juegos según la edad, Juego del Aljibe, mini disco, cartas, y una insignia y un diploma para cada egresadito.' : 'Juegos según la edad, Juego del Aljibe, mini disco, cartas, insignia y souvenirs.') +
+    fila('📸', 'Fotos y video', 'El material del festejo.') +
+    (baut ? '' : fila('🍕', 'Para los chicos', chicos)) +
+    fila('☕', 'Para los grandes', 'Sector propio, camareros, café, té, mate y agua.') +
+    '</div>' + (baut ? '<p class="traes"><b>La comida de los chicos</b> se puede sumar aparte. Te pasamos el valor por WhatsApp.</p>' : '') +
+    '<p class="traes"><b>Vos ' + (baut ? '' : 'solo ') + 'traés:</b> la torta, y la comida y bebida de los adultos.</p>';
 }
-
-/* Paso 4: la cotización */
 function cotizar(){
   var tipo = valor('tipo_evento'), d = leerFecha(valor('fecha_1')), turno = calTurnos[valor('fecha_1')];
   var n = Number(valor('ninos')), a = Number(valor('adultos')), box = document.getElementById('precio');
@@ -1420,7 +1426,7 @@ function cotizar(){
     var cant = Math.max(EGRESADITOS.minimo, n);
     c.total = cant * EGRESADITOS.porEgresadito; c.sena = Math.round(c.total * EGRESADITOS.senaPct); c.tarifa = 'egresaditos';
     html = '<div class="et">Tu egresaditos · ' + cant + ' egresaditos</div><div class="monto">' + fmt(c.total) + '</div>' +
-      '<p class="det">' + fmt(EGRESADITOS.porEgresadito) + ' por egresadito, con 2 adultos incluidos. 3 horas de festejo.</p>' +
+      '<p class="det">' + fmt(EGRESADITOS.porEgresadito) + ' por egresadito, con 2 adultos incluidos.</p>' + queIncluye(false) +
       '<div class="sena"><span>Seña (50%) para reservar</span><b>' + fmt(c.sena) + '</b></div>';
   } else {
     var tabla = !PRECIOS ? null : esBautismo() ? PRECIOS.bautismo : Number(valor('edad_cumple')) >= 9 ? PRECIOS.cumple_9a12 : PRECIOS.cumple;
@@ -1448,7 +1454,7 @@ function cotizar(){
       ops = '<div class="opts"><b>El valor de cada opción</b>' + calElegidas.map(function(id, k){
         var f = leerFecha(id), v = precioDe(f, calTurnos[id]);
         return '<p><span>' + (k + 1) + 'ª · ' + fechaCorta(f) + ' · ' + nombreTurno(calTurnos[id]) + '</span><b>' + (v ? fmt(v) : 'a confirmar') + '</b></p>';
-      }).join('') + (man && man < calElegidas.length ? '<small>El turno mañana dura 2 horas y tiene menú de desayuno. Los demás duran 2 horas y media, con bocaditos de pollo, pizza y papas.</small>' : '') + '</div>';
+      }).join('') + (man && man < calElegidas.length ? '<small>El turno mañana dura 2 horas' + (esBautismo() ? '.' : ' y tiene menú de desayuno.') + ' Los demás duran 2 horas y media' + (esBautismo() ? '.' : ', con ' + (Number(valor('edad_cumple')) >= 9 ? '' : 'bocaditos de pollo, ') + 'pizza y papas.') + '</small>' : '') + '</div>';
     }
     html += '<ul>' + (c.base ? '<li>' + n + ' chicos y ' + a + ' adultos: entra en el paquete base.</li>' : '<li>' + n + ' chicos y ' + a + ' adultos: sumamos staff extra y se abona un adicional por persona, que te confirmamos.</li>') +
       (calElegidas.some(function(id){ return !esFinde(leerFecha(id)); }) ? '<li>Si la fecha cae en un puente, la tarifa puede cambiar.</li>' : '') + '</ul>';
