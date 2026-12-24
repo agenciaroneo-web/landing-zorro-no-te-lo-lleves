@@ -24,6 +24,9 @@
 /* VERSIÓN COMPACTA (plan B): deja inicio, reseñas, aljibe, salón, qué incluye, pagos, preguntas y cierre.
    Para activarla para todos: true. Para verla sin activarla: agregar ?corta=1 a la dirección. */
 var VERSION_CORTA = false;
+/* Dentro de la web institucional (?web=1, en un marco) se ve solo la calculadora. */
+var INCRUSTADA = window.parent !== window && /[?&]web=1/.test(location.search);
+if (INCRUSTADA) document.documentElement.classList.add('incrustada');
 if (VERSION_CORTA || /[?&]corta=1/.test(location.search)) document.documentElement.classList.add('corta');
 
 /* =====================================================================
@@ -51,7 +54,7 @@ if (MEDICION.PIXEL_ID) {
   if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;
   s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
   fbq('init', MEDICION.PIXEL_ID);
-  fbq('track', 'PageView');
+  if (!INCRUSTADA) fbq('track', 'PageView');
 }
 </script>
 
@@ -350,6 +353,8 @@ footer img{height:40px;width:auto}
    CALIFICADOR + CALCULADORA (modal)
    ===================================================================== */
 dialog.cal{border:0;padding:0;border-radius:26px;width:min(560px,calc(100% - 24px));max-height:calc(100dvh - 24px);background:var(--crema);color:var(--tinta);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.incrustada,.incrustada body{background:transparent!important}
+.incrustada body>*:not(dialog.cal):not(canvas){display:none!important}
 dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
 .cal-head{background:var(--petroleo);color:#fff;padding:18px 22px 16px;position:sticky;top:0;z-index:2}
 .cal-head .fila{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -960,7 +965,7 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
   </form>
 </dialog>
 
-<script src="festejo.js" defer></script>
+<script src="festejo.js?v=2" defer></script>
 <script>
 /* =====================================================================
    CONFIGURACIÓN. Los precios NO se tocan acá: salen de presupuestos.zorronotelolleves.com (los actualiza Yamila)
@@ -1052,7 +1057,7 @@ document.addEventListener('play', function(e){
   fondo.addEventListener('playing', function(){ fondo.classList.add('corre'); });
   function correr(){ if (fondo.src && fondo.paused && !d.open) fondo.play().catch(function(){}); }
   function cargarFondo(){
-    if (fondo.src || liviano) return;
+    if (fondo.src || liviano || INCRUSTADA) return;
     fondo.src = matchMedia('(max-width:900px)').matches ? 'video/recorrido-hero-cel.mp4' : 'video/recorrido-hero.mp4';
     correr();
   }
@@ -1145,6 +1150,7 @@ var GOOGLE = { clave: 'AIzaSyDw4Vxcjx1aZmePzRHxChQL-KjFda_5tL8', lugar: 'ChIJlyi
   }
 
   document.addEventListener('zn-humano', function(){
+    if (INCRUSTADA) return;
     fetch('https://places.googleapis.com/v1/places/' + GOOGLE.lugar + '?languageCode=es-419', {
       headers: { 'X-Goog-Api-Key': GOOGLE.clave, 'X-Goog-FieldMask': 'rating,userRatingCount,reviews' }
     }).then(function(r){ if (!r.ok) throw r.status; return r.json(); }).then(mostrar).catch(sinTextos);
@@ -1233,7 +1239,7 @@ function esHumano(e){
 }
 GESTOS.forEach(function(g){ addEventListener(g, esHumano, { capture: true, passive: true }); });
 function contar(paso){
-  if (guardado('zn_equipo') === '1') return;
+  if (INCRUSTADA || guardado('zn_equipo') === '1') return; /* el embudo mide solo la landing; la consulta de la web se guarda igual, con origen "web" */
   if (!humano) { if (enEspera.indexOf(paso) < 0) enEspera.push(paso); return; }
   var d = new Date(), dia = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
   if (guardado('zn_c_' + paso) === dia) return;
@@ -1282,6 +1288,14 @@ function cerrar(){ if (dlg.close) dlg.close(); else dlg.removeAttribute('open');
 document.querySelectorAll('[data-cal]').forEach(function(el){ el.addEventListener('click', function(e){ e.preventDefault(); abrir(el.dataset.cal); if (window.destello) destello(el); }); });
 /* Desde la web institucional (…/#calcular-web) la calculadora se abre sola y el origen queda como "web" */
 window.addEventListener('load', function(){ if (location.hash === '#calcular-web') { abrir('web'); history.replaceState(null, '', location.href.split('#')[0]); } });
+/* La web y la calculadora se avisan cuándo abrir, cuándo cerrar y a qué WhatsApp ir */
+var WEB = location.hostname === 'localhost' ? 'http://localhost:4332' : 'https://www.zorronotelolleves.com';
+function avisarWeb(que, url){ parent.postMessage({ zorro: que, url: url || '' }, WEB); }
+if (INCRUSTADA) {
+  window.addEventListener('message', function(e){ if (e.origin === WEB && e.data && e.data.zorro === 'abrir' && !dlg.open) abrir('web'); });
+  dlg.addEventListener('close', function(){ avisarWeb('cerrada'); });
+  window.addEventListener('load', function(){ avisarWeb('lista'); });
+}
 form.querySelectorAll('[data-cerrar]').forEach(function(b){ b.addEventListener('click', cerrar); });
 dlg.addEventListener('click', function(e){ if (e.target === dlg) cerrar(); });
 form.addEventListener('change', function(){ if (!iniciado) { iniciado = true; evento('CalificadorIniciado', { content_name: origen }); } });
@@ -1523,7 +1537,7 @@ form.addEventListener('submit', function(e){
   ok.hidden = false;
   var a = document.getElementById('cal-wa');
   var celular = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent), msg = encodeURIComponent(texto);
-  if (celular) { a.href = 'https://api.whatsapp.com/send?phone=' + WA_NUMERO + '&text=' + msg; /* wa.me rompe los emojis al redirigir */ a.removeAttribute('target'); }
+  if (celular) { a.href = 'https://api.whatsapp.com/send?phone=' + WA_NUMERO + '&text=' + msg; /* wa.me rompe los emojis al redirigir */ if (INCRUSTADA) a.target = '_top'; else a.removeAttribute('target'); }
   else { a.href = 'https://web.whatsapp.com/send?phone=' + WA_NUMERO + '&text=' + msg; a.target = '_blank'; }
   var contactado = false;
   function contacto(){ if (!contactado) { contactado = true; evento('Contact', { content_name: origen }); } }
@@ -1531,7 +1545,8 @@ form.addEventListener('submit', function(e){
   contacto();
   /* Festejo: se ve un instante antes de abrir WhatsApp y sigue cuando la persona vuelve a la página */
   if (window.zorritos) zorritos();
-  if (celular) setTimeout(function(){ location.href = a.href; }, 1500);
+  if (window.trompetas) trompetas();
+  if (celular) setTimeout(function(){ if (INCRUSTADA) avisarWeb('whatsapp', a.href); else location.href = a.href; }, 1700);
   else setTimeout(function(){ window.open(a.href, '_blank', 'noopener'); }, 900);
 });
 </script>
