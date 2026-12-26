@@ -950,10 +950,10 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
       <!-- RESULTADOS -->
       <div class="res" data-res="ok" hidden>
         <div class="ic">🦊</div>
-        <h3>¡Listo, <span data-nombre></span>!</h3>
-        <p>Te abrimos WhatsApp con tus fechas, el turno y los invitados ya escritos. Solo tenés que tocar <b>enviar</b>.</p>
-        <a class="btn" id="cal-wa" href="#" rel="noopener">Abrir WhatsApp</a>
-        <p class="micro">Si no se abrió solo, tocá el botón.</p>
+        <h3 id="ok-titulo"></h3>
+        <p id="ok-texto"></p>
+        <a class="btn btn-verde" id="cal-wa" href="#" rel="noopener">Enviar por WhatsApp</a>
+        <button type="button" class="btn btn-sec" id="cal-enviado" style="margin-top:12px" hidden>Ya lo envié</button>
       </div>
       <div class="res" data-res="no" hidden>
         <div class="ic">🌳</div>
@@ -1533,21 +1533,45 @@ form.addEventListener('submit', function(e){
   form.querySelector('.cal-barra').hidden = true;
   pasos.forEach(function(p){ p.hidden = true; });
   var ok = form.querySelector('[data-res="ok"]');
-  ok.querySelector('[data-nombre]').textContent = lead.nombre;
   ok.hidden = false;
   var a = document.getElementById('cal-wa');
   var celular = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent), msg = encodeURIComponent(texto);
-  if (celular) { a.href = 'https://api.whatsapp.com/send?phone=' + WA_NUMERO + '&text=' + msg; /* wa.me rompe los emojis al redirigir */ if (INCRUSTADA) a.target = '_top'; else a.removeAttribute('target'); }
+  /* En el celular se abre la app directo (whatsapp://). Antes pasaba por una página intermedia de WhatsApp con otro botón, y ahí la gente se quedaba.
+     Si al tocar el botón la app no se abre, recién ahí va a esa página. */
+  var web = 'https://api.whatsapp.com/send?phone=' + WA_NUMERO + '&text=' + msg; /* wa.me rompe los emojis al redirigir */
+  if (celular) { a.href = 'whatsapp://send?phone=' + WA_NUMERO + '&text=' + msg; a.removeAttribute('target'); }
   else { a.href = 'https://web.whatsapp.com/send?phone=' + WA_NUMERO + '&text=' + msg; a.target = '_blank'; }
-  var contactado = false;
+  var titulo = document.getElementById('ok-titulo'), detalle = document.getElementById('ok-texto'), enviado = document.getElementById('cal-enviado');
+  function decir(t, d) { titulo.textContent = t; detalle.innerHTML = d; }
+  var nombre = lead.nombre.split(' ')[0];
+  decir('Falta un paso, ' + nombre, '<span class="fr">Tu mensaje ya está escrito.</span> <span class="fr">Tocá <b>enviar</b> en WhatsApp</span> <span class="fr">y te decimos si tu fecha está libre.</span>');
+  a.hidden = false; enviado.hidden = true;
+  /* "Fueron al WhatsApp" cuenta solo si la persona salió de verdad de la página */
+  var contactado = false, salio = false, control;
   function contacto(){ if (!contactado) { contactado = true; evento('Contact', { content_name: origen }); } }
-  a.onclick = contacto;
-  contacto();
-  /* Festejo: se ve un instante antes de abrir WhatsApp y sigue cuando la persona vuelve a la página */
-  if (window.zorritos) zorritos();
-  if (window.trompetas) trompetas();
-  if (celular) setTimeout(function(){ if (INCRUSTADA) avisarWeb('whatsapp', a.href); else location.href = a.href; }, 1700);
-  else setTimeout(function(){ window.open(a.href, '_blank', 'noopener'); }, 900);
+  function ir(url){ if (INCRUSTADA) avisarWeb('whatsapp', url); else location.href = url; }
+  if (window.__vis) document.removeEventListener('visibilitychange', window.__vis);
+  window.__vis = function(){
+    if (document.visibilityState === 'hidden') { salio = true; clearTimeout(control); contacto(); return; }
+    if (!salio || ok.hidden || a.hidden) return;
+    decir('¿Pudiste enviarlo, ' + nombre + '?', '<span class="fr">Si no tocaste <b>enviar</b>,</span> <span class="fr">el mensaje no nos llega.</span>');
+    enviado.hidden = false;
+  };
+  document.addEventListener('visibilitychange', window.__vis);
+  a.onclick = function(e){
+    if (!celular) { contacto(); return; }
+    e.preventDefault(); salio = false; ir(a.href);
+    clearTimeout(control); control = setTimeout(function(){ if (!salio && document.visibilityState === 'visible') { contacto(); ir(web); } }, 2500);
+    enviado.hidden = false;
+  };
+  /* El festejo llega cuando el mensaje salió: antes sonaba primero y parecía que ya estaba todo hecho */
+  enviado.onclick = function(){
+    a.hidden = true; enviado.hidden = true;
+    decir('¡Listo, ' + nombre + '!', '<span class="fr">Te respondemos por WhatsApp.</span>');
+    if (window.zorritos) zorritos(); if (window.trompetas) trompetas();
+  };
+  if (celular) setTimeout(function(){ ir(a.href); }, 700);
+  else setTimeout(function(){ if (window.open(a.href, '_blank')) contacto(); enviado.hidden = false; }, 900);
 });
 </script>
 </body>
