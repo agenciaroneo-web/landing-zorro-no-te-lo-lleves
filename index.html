@@ -394,6 +394,12 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
 .cal-grilla button.finde:not(:disabled){color:var(--petroleo)}
 .cal-grilla button.sel,.cal-grilla button.sel.finde{background:var(--petroleo);color:#fff}
 .cal-grilla button.sel i{position:absolute;top:2px;right:4px;font:800 10px var(--texto);font-style:normal;color:#FFB48A}
+.hasta-cal{margin:0 0 10px;font-size:15px}
+.cal-sem[hidden]{display:none}
+.cal-cerrado{grid-column:1/-1;text-align:center;padding:22px 8px 18px}
+.cal-cerrado b{display:block;font:800 18px var(--titulos);margin-bottom:6px}
+.cal-cerrado p{margin:0 0 14px;font-size:15px;color:var(--gris)}
+.cal-cerrado button{border:1.5px solid var(--linea);border-radius:99px;background:#fff;padding:10px 18px;font:700 15px var(--texto);color:var(--petroleo);cursor:pointer}
 .elegidas{display:grid;gap:12px;margin-top:14px}
 .dia{background:#fff;border:1.5px solid var(--linea);border-radius:16px;padding:14px}
 .dia-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-size:15px}
@@ -514,7 +520,7 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
     <h1>Un cumple organizado de principio a fin. <em class="marca">Vos solo disfrutás.</em></h1>
     <p class="lead"><span class="fr solo-compu">Un equipo que no improvisa: coordinación, juegos, el Juego del Aljibe y cada momento en su lugar.</span> <span class="fr">Vos traés la torta y lo de los adultos.</span> <span class="fr">Del resto nos ocupamos nosotros.</span></p>
     <a class="btn" href="#calcular" data-cal="hero">Calculá tu festejo y elegí fecha</a>
-    <p class="micro"><span class="fr">Ves el valor en un minuto, sin compromiso.</span> <span class="fr">Después seguimos por WhatsApp.</span></p>
+    <p class="micro"><span class="fr hasta-aviso">📅 Reservas abiertas <b class="v-hasta">hasta abril de 2027</b>.</span> <span class="fr">Ves el valor en un minuto, sin compromiso.</span></p>
     <ul class="chips">
       <li>📋 Todo organizado</li>
       <li>🗝️ El Juego del Aljibe</li>
@@ -825,7 +831,7 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
       <li>☔ Tu festejo no depende del clima</li>
     </ul>
     <a class="btn" href="#calcular" data-cal="cierre">Calculá tu festejo</a>
-    <p class="micro">Un minuto, sin compromiso.</p>
+    <p class="micro"><span class="fr hasta-aviso">📅 Reservas abiertas <b class="v-hasta">hasta abril de 2027</b>.</span> <span class="fr">Un minuto, sin compromiso.</span></p>
   </div>
 </section>
 </main>
@@ -893,6 +899,7 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
         <h3>¿Cuándo te gustaría festejar?</h3>
         <p class="ayuda">Paso 2 de 4 · Tocá hasta 3 fechas posibles y elegí un horario para cada una.</p>
         <div class="campo">
+          <p class="hasta-aviso hasta-cal">📅 Fechas abiertas <b class="v-hasta">hasta abril de 2027</b>.</p>
           <div class="calendario">
             <div class="cal-mes"><button type="button" data-mes="-1" aria-label="Mes anterior">‹</button><b id="cal-mes-titulo"></b><button type="button" data-mes="1" aria-label="Mes siguiente">›</button></div>
             <div class="cal-sem" aria-hidden="true"><span>lu</span><span>ma</span><span>mi</span><span>ju</span><span>vi</span><span>sá</span><span>do</span></div>
@@ -984,6 +991,7 @@ function preciosListos(p){
     var r = 750000 - SENA; /* ejemplo de la sección de pagos */
     document.querySelectorAll('[data-resto]').forEach(function(e){ e.textContent = fmt(Math.round(r / Number(e.dataset.resto))); });
   }
+  if (typeof calMes !== 'undefined' && calMes) calPintar();
   if (typeof paso !== 'undefined' && paso === 4 && cotizacion && !form.querySelector('[data-paso="4"]').hidden) cotizar();
 }
 fetch(URL_PRECIOS).then(function(r){ return r.json(); }).then(preciosListos).catch(function(){ preciosListos(false); });
@@ -1272,6 +1280,7 @@ function mostrarPaso(n){
   form.querySelectorAll('[data-res]').forEach(function(r){ r.hidden = true; });
   form.querySelector('.cal-barra').hidden = false;
   form.querySelectorAll('.cal-error').forEach(function(e){ e.textContent = ''; });
+  if (n === 2) calPintar(); /* la edad puede cambiar la lista de precios */
   if (n === 3) mostrarBase();
   if (n === 4) { cotizar(); evento('PrecioVisto', { content_name: origen, tarifa: cotizacion.tarifa || '' }); }
   dlg.scrollTop = 0;
@@ -1313,13 +1322,35 @@ form.querySelectorAll('input[name="tipo_evento"]').forEach(function(r){ r.addEve
 var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 var calElegidas = [], calMes = null;
 var calTurnos = {}; /* fecha -> turno elegido */
+/* Hasta qué mes se puede pedir fecha: el último mes con precio en presupuestos.zorronotelolleves.com.
+   Cuando Yamila carga un mes nuevo, se abre solo. HASTA_RESPALDO se usa únicamente mientras cargan los precios o si no se pudieron leer. */
+var HASTA_RESPALDO = '2027-04';
+function ultimoMes(){
+  var tabla = PRECIOS && (esBautismo() ? PRECIOS.bautismo : Number(valor('edad_cumple')) >= 9 ? PRECIOS.cumple_9a12 : PRECIOS.cumple);
+  var u = tabla ? Object.keys(tabla).sort().pop() : HASTA_RESPALDO;
+  return u && u >= iso(calMin).slice(0, 7) ? u : ''; /* si quedó viejo, no limita */
+}
+function actualizarHasta(){
+  var u = ultimoMes(), p = u.split('-').map(Number);
+  calMax = new Date(calHoy.getFullYear() + 1, calHoy.getMonth(), calHoy.getDate());
+  var fin = u ? new Date(p[0], p[1], 0) : calMax, corta = fin < calMax;
+  if (corta) calMax = fin;
+  document.querySelectorAll('.hasta-aviso').forEach(function(e){ e.hidden = !corta; });
+  if (!corta) return;
+  document.querySelectorAll('.v-hasta').forEach(function(e){ e.textContent = 'hasta ' + MESES[p[1] - 1] + ' de ' + p[0]; });
+  /* Si los precios llegaron tarde y había una fecha que no está abierta, se saca */
+  calElegidas = calElegidas.filter(function(id){ return leerFecha(id) <= calMax; });
+}
 var calHoy = new Date(), calMin = new Date(calHoy.getFullYear(), calHoy.getMonth(), calHoy.getDate() + 1), calMax = new Date(calHoy.getFullYear() + 1, calHoy.getMonth(), calHoy.getDate());
 function iso(d){ return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function calPintar(){
+  actualizarHasta();
   var g = document.getElementById('cal-grilla'), y = calMes.getFullYear(), m = calMes.getMonth();
   document.getElementById('cal-mes-titulo').textContent = MESES[m] + ' ' + y;
   form.querySelector('[data-mes="-1"]').disabled = y === calMin.getFullYear() && m === calMin.getMonth();
-  form.querySelector('[data-mes="1"]').disabled = y === calMax.getFullYear() && m === calMax.getMonth();
+  form.querySelector('[data-mes="1"]').disabled = y === calHoy.getFullYear() + 1 && m === calHoy.getMonth();
+  var cerrado = calMes > calMax; /* mes que todavía no tiene precio */
+  form.querySelector('.cal-sem').hidden = cerrado;
   var html = '', vacios = (new Date(y, m, 1).getDay() + 6) % 7, dias = new Date(y, m + 1, 0).getDate();
   for (var k = 0; k < vacios; k++) html += '<span></span>';
   for (var dd = 1; dd <= dias; dd++) {
@@ -1328,7 +1359,7 @@ function calPintar(){
     html += '<button type="button" data-f="' + id + '"' + (off ? ' disabled' : '') + ' class="' + (esFinde(f) ? 'finde ' : '') + (pos > -1 ? 'sel' : '') + '"' +
       ' aria-label="' + DIAS[dow] + ' ' + dd + ' de ' + MESES[m] + (esFeriado(f) ? ', feriado' : '') + (pos > -1 ? ', opción ' + (pos + 1) : '') + '" aria-pressed="' + (pos > -1) + '">' + dd + (pos > -1 ? '<i>' + (pos + 1) + '</i>' : '') + '</button>';
   }
-  g.innerHTML = html;
+  g.innerHTML = cerrado ? '<div class="cal-cerrado" role="status"><b>Los precios de ' + MESES[m] + '<br>todavía no están disponibles</b><p><span class="fr">Por ahora tomamos reservas</span> <span class="fr">hasta ' + MESES[calMax.getMonth()] + ' de ' + calMax.getFullYear() + '.</span></p><button type="button" data-volver>Ver fechas de ' + MESES[calMax.getMonth()] + '</button></div>' : html;
   diasPintar();
   ['fecha_1','fecha_2','fecha_3'].forEach(function(n, k){ form.elements[n].value = calElegidas[k] || ''; });
   turnoGuardar();
@@ -1368,6 +1399,10 @@ document.getElementById('elegidas').addEventListener('click', function(e){
 });
 form.querySelectorAll('[data-mes]').forEach(function(b){ b.addEventListener('click', function(){ calMes = new Date(calMes.getFullYear(), calMes.getMonth() + Number(b.dataset.mes), 1); calPintar(); }); });
 calReset();
+/* Leyenda de los meses sin precio: vuelve al último mes abierto */
+document.getElementById('cal-grilla').addEventListener('click', function(e){
+  if (e.target.closest('[data-volver]')) { calMes = new Date(calMax.getFullYear(), calMax.getMonth(), 1); calPintar(); }
+});
 
 /* Paso 3: contadores */
 function setContador(campo, v){
