@@ -400,6 +400,15 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
 .cal-cerrado b{display:block;font:800 18px var(--titulos);margin-bottom:6px}
 .cal-cerrado p{margin:0 0 14px;font-size:15px;color:var(--gris)}
 .cal-cerrado button{border:1.5px solid var(--linea);border-radius:99px;background:#fff;padding:10px 18px;font:700 15px var(--texto);color:var(--petroleo);cursor:pointer}
+.base-info{margin:4px 0 6px}
+.base-caja{border-radius:18px;padding:14px 16px;text-align:left;background:#E7F5EC;border:2px solid #1B8F4D}
+.base-caja.suma{background:#FFF4D6;border-color:#E0A100}
+.base-caja .bt{display:block;font:800 18px/1.25 var(--titulos)}
+.base-caja .bs{display:block;text-wrap:balance;font-size:15px;margin-top:3px}
+.base-caja .mas{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 8px}
+.base-caja .mas b{background:#fff;border-radius:99px;padding:6px 12px;font-size:15px;white-space:nowrap}
+.precio .y-mas{display:block;font-size:.5em;font-weight:800;line-height:1.2}
+.precio .base-caja{margin:12px 0;color:#1b1b1b}
 .elegidas{display:grid;gap:12px;margin-top:14px}
 .dia{background:#fff;border:1.5px solid var(--linea);border-radius:16px;padding:14px}
 .dia-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-size:15px}
@@ -928,7 +937,7 @@ dialog.cal::backdrop{background:rgba(0,40,45,.6);backdrop-filter:blur(3px)}
             <input type="hidden" name="adultos" value="15">
           </div>
         </div>
-        <p class="ayuda" id="base-info"></p>
+        <div class="base-info" id="base-info" aria-live="polite"></div>
         <p class="cal-error" role="alert"></p>
         <div class="cal-nav"><button type="button" class="btn btn-sec" data-ant>Atrás</button><button type="button" class="btn" data-sig>Ver el valor</button></div>
       </div>
@@ -999,7 +1008,27 @@ setTimeout(function(){ if (PRECIOS === null) preciosListos(false); }, 12000);
 var EGRESADITOS = { porEgresadito: 60000, minimo: 15, senaPct: 0.5 };
 /* Bases del paquete: hasta 30 chicos y 20 adultos, o hasta 15 chicos y 35 adultos. Bautismo o comunión: hasta 10 chicos y 40 adultos. */
 function esBautismo(){ return valor('tipo_evento') === 'bautismo o comunión'; }
-function entraEnBase(n, a){ if (esBautismo()) return n <= 10 && a <= 40; return (n <= 30 && a <= 20) || (n <= 15 && a <= 35); }
+var BASES = [{ nombre: 'Base 1', n: 30, a: 20 }, { nombre: 'Base 2', n: 15, a: 35 }], BASE_BAUTISMO = [{ nombre: 'Paquete base', n: 10, a: 40 }];
+/* La base que conviene es la que deja menos personas para sumar: las dos valen lo mismo y traen 3 personas de staff */
+function mejorBase(n, a){
+  return (esBautismo() ? BASE_BAUTISMO : BASES).map(function(b){
+    var mn = Math.max(0, n - b.n), ma = Math.max(0, a - b.a);
+    return { nombre: b.nombre, n: b.n, a: b.a, masN: mn, masA: ma, entra: !mn && !ma };
+  }).sort(function(x, y){ return (x.masN + x.masA) - (y.masN + y.masA); })[0];
+}
+function entraEnBase(n, a){ return mejorBase(n, a).entra; }
+function plural(k, uno, varios){ return k + ' ' + (k === 1 ? uno : varios); }
+/* Lo que se suma a la base, sin valores: los adicionales cambian y los confirma el equipo (Yamila, 29/12/2026) */
+function loQueSuma(b){ return [b.masN ? plural(b.masN, 'chico', 'chicos') : '', b.masA ? plural(b.masA, 'adulto', 'adultos') : '', 'staff extra'].filter(Boolean); }
+function cajaBase(n, a, conPrecio){
+  var b = mejorBase(n, a), cupo;
+  var nombre = esBautismo() ? 'el paquete base' : 'la ' + b.nombre;
+  var titulo = esBautismo() ? 'Paquete base' : b.nombre;
+  cupo = '<span class="bs">Hasta ' + b.n + ' chicos y ' + b.a + ' adultos.</span>';
+  if (b.entra) return '<div class="base-caja"><b class="bt">✅ ' + (conPrecio ? titulo + ': entran todos' : 'Te conviene ' + nombre) + '</b>' + cupo + (conPrecio ? '' : '<span class="bs"><b>Entran todos, no sumás nada.</b></span>') + '</div>';
+  return '<div class="base-caja suma"><b class="bt">' + (conPrecio ? '☝️ Es el valor de la base' : '👉 Te conviene ' + nombre) + '</b>' + cupo + '<span class="bs"><b>' + (conPrecio ? 'Falta sumar:' : 'Además, sumás:') + '</b></span>' +
+    '<span class="mas">' + loQueSuma(b).map(function(x){ return '<b>➕ ' + x + '</b>'; }).join('') + '</span><span class="bs">El valor de los adicionales te lo pasamos por WhatsApp.</span></div>';
+}
 var MENSAJES_NO = {
   'edad fuera de rango': 'Nuestro salón está pensado para cumples de 1 a 12 años, así que para esta edad no es el lugar ideal. ¡Que tengan un gran festejo!',
   'supera capacidad': 'En el salón entran hasta 90 personas entre chicos y adultos. Si el número puede bajar, volvé a calcular. Si no, escribinos al 11 2254-6284 y lo vemos.'
@@ -1418,10 +1447,9 @@ form.querySelectorAll('.contador').forEach(function(c){
 });
 function mostrarBase(){
   var n = Number(valor('ninos')), a = Number(valor('adultos')), out = document.getElementById('base-info');
-  if (valor('tipo_evento') === 'egresaditos') { out.textContent = 'Incluye 2 adultos por egresadito. Mínimo ' + EGRESADITOS.minimo + ' egresaditos.'; return; }
-  if (n + a > CAPACIDAD) out.textContent = 'Son ' + (n + a) + ' personas: el salón tiene capacidad para ' + CAPACIDAD + '.';
-  else if (entraEnBase(n, a)) out.textContent = '✓ Entra en el paquete base.';
-  else out.textContent = 'Supera el paquete base (' + (esBautismo() ? '10 chicos y 40 adultos' : '30 chicos y 20 adultos, o 15 y 35') + '): sumamos staff extra y se abona un adicional por persona.';
+  if (valor('tipo_evento') === 'egresaditos') { out.innerHTML = '<p class="ayuda">Incluye 2 adultos por egresadito. Mínimo ' + EGRESADITOS.minimo + ' egresaditos.</p>'; return; }
+  if (n + a > CAPACIDAD) out.innerHTML = '<div class="base-caja suma"><b class="bt">Son ' + (n + a) + ' personas</b><span class="bs">En el salón entran hasta ' + CAPACIDAD + '.</span></div>';
+  else out.innerHTML = cajaBase(n, a, false);
 }
 
 function validar(n){
@@ -1487,10 +1515,10 @@ function cotizar(){
       c.total = t[c.tarifa]; c.sena = SENA; c.temporada = t.label;
       html = '<div class="et">Tu festejo · <span style="white-space:nowrap">' + fechaCorta(d) + ' · ' + nombreTurno(turno) + '</span></div>' +
         (t.antes && t.antes[c.tarifa] > c.total ? '<p class="det" style="margin:6px 0 0"><s>Antes ' + fmt(t.antes[c.tarifa]) + '</s><br><b>' + t.etiqueta + '</b></p>' : '') +
-        '<div class="monto">' + fmt(c.total) + '</div>' +
+        '<div class="monto">' + fmt(c.total) + (c.base ? '' : '<small class="y-mas"> + adicionales</small>') + '</div>' + cajaBase(n, a, true) +
         '<p class="det">Paquete base en efectivo, ' + t.label + ', tarifa ' + NOMBRE_TARIFA[c.tarifa] + '.</p>' + (t.aviso ? '<p class="det">' + t.aviso + '.</p>' : '') +
-        '<div class="sena"><span>Seña para reservar y <b>congelar el precio</b></span><b>' + fmt(SENA) + '</b></div>' +
-        '<div class="sena" style="border-top:0;margin-top:0;padding-top:8px"><span>El resto, <b>en efectivo y en cuotas</b></span><b style="white-space:nowrap;text-align:right">' + fmt(c.total - SENA) + '<small style="display:block;font-size:13px;font-weight:600">ej.: 2 × ' + fmt(Math.round((c.total - SENA) / 2)) + '</small></b></div>';
+        '<div class="sena"><span>Seña para reservar y <b>congelar el precio' + (c.base ? '' : ' de la base') + '</b></span><b>' + fmt(SENA) + '</b></div>' +
+        '<div class="sena" style="border-top:0;margin-top:0;padding-top:8px"><span>El resto' + (c.base ? '' : ' de la base') + ', <b>en efectivo y en cuotas</b></span><b style="white-space:nowrap;text-align:right">' + fmt(c.total - SENA) + '<small style="display:block;font-size:13px;font-weight:600">ej.: 2 × ' + fmt(Math.round((c.total - SENA) / 2)) + '</small></b></div>';
     } else {
       html = '<div class="et">Tu festejo · <span style="white-space:nowrap">' + fechaCorta(d) + ' · ' + nombreTurno(turno) + '</span></div><div class="monto" style="font-size:30px">' + (PRECIOS === null ? 'Buscando el valor…' : 'Valor a confirmar') + '</div>' +
         '<p class="det">' + (PRECIOS === null ? 'Un segundo, estamos trayendo los precios de hoy.' : 'Te pasamos el valor para esa fecha por WhatsApp.') + '</p>' +
@@ -1506,8 +1534,8 @@ function cotizar(){
         return '<p><span>' + (k + 1) + 'ª · ' + fechaCorta(f) + ' · ' + nombreTurno(calTurnos[id]) + '</span><b>' + (v ? fmt(v) : 'a confirmar') + '</b></p>';
       }).join('') + (man && man < calElegidas.length ? '<small>El turno mañana dura 2 horas' + (esBautismo() ? '.' : ' y tiene menú de desayuno.') + ' Los demás duran 2 horas y media' + (esBautismo() ? '.' : ', con ' + (Number(valor('edad_cumple')) >= 9 ? '' : 'bocaditos de pollo, ') + 'pizza y papas.') + '</small>' : '') + '</div>';
     }
-    html += '<ul>' + (c.base ? '<li>' + n + ' chicos y ' + a + ' adultos: entra en el paquete base.</li>' : '<li>' + n + ' chicos y ' + a + ' adultos: sumamos staff extra y se abona un adicional por persona, que te confirmamos.</li>') +
-      (calElegidas.some(function(id){ return !esFinde(leerFecha(id)); }) ? '<li>Si la fecha cae en un puente, la tarifa puede cambiar.</li>' : '') + '</ul>';
+    if (!t) html = html.replace('<div class="sena">', function(m){ return cajaBase(n, a, false) + m; });
+    if (calElegidas.some(function(id){ return !esFinde(leerFecha(id)); })) html += '<ul><li>Si la fecha cae en un puente, la tarifa puede cambiar.</li></ul>';
     html = html.replace('<div class="sena">', function(m){ return ops + queIncluye(c.tarifa === 'manana') + m; });
   }
   box.innerHTML = html; cotizacion = c;
@@ -1562,7 +1590,8 @@ form.addEventListener('submit', function(e){
   var texto = '¡Hola! Soy ' + lead.nombre + '. Quiero festejar ' + quien + ' en Zorro 🦊\n' +
     '📅 Fechas posibles: ' + fechas.map(function(f){ return fechaCorta(f) + ' (' + nombreTurno(calTurnos[iso(f)]) + ')'; }).join(' / ') + '\n' +
     '👧 ' + lead.ninos + (lead.tipo_evento === 'egresaditos' ? ' egresaditos' : ' chicos y ' + lead.adultos + ' adultos') + '\n' +
-    (lead.precio_estimado ? '💰 En la web me dio ' + fmt(lead.precio_estimado) + '\n' : '') +
+    (lead.precio_estimado ? '💰 En la web me dio ' + fmt(lead.precio_estimado) + (cotizacion.base ? '' : ' + adicionales') + '\n' : '') +
+    (lead.tipo_evento === 'egresaditos' || cotizacion.base ? '' : '➕ A sumar a la ' + (esBautismo() ? 'base' : mejorBase(lead.ninos, lead.adultos).nombre) + ' (' + mejorBase(lead.ninos, lead.adultos).n + ' chicos y ' + mejorBase(lead.ninos, lead.adultos).a + ' adultos): ' + loQueSuma(mejorBase(lead.ninos, lead.adultos)).join(', ').replace(/, ([^,]*)$/, ' y $1') + '. Valor a confirmar\n') +
     '¿Tienen alguna de esas fechas libre?';
 
   form.querySelector('.cal-barra').hidden = true;
