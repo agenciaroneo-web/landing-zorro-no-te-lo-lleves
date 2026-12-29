@@ -1009,17 +1009,21 @@ var EGRESADITOS = { porEgresadito: 60000, minimo: 15, senaPct: 0.5 };
 /* Bases del paquete: hasta 30 chicos y 20 adultos, o hasta 15 chicos y 35 adultos. Bautismo o comunión: hasta 10 chicos y 40 adultos. */
 function esBautismo(){ return valor('tipo_evento') === 'bautismo o comunión'; }
 var BASES = [{ nombre: 'Base 1', n: 30, a: 20 }, { nombre: 'Base 2', n: 15, a: 35 }], BASE_BAUTISMO = [{ nombre: 'Paquete base', n: 10, a: 40 }];
-/* La base que conviene es la que deja menos personas para sumar: las dos valen lo mismo y traen 3 personas de staff */
+/* Staff (Yamila, 29/12/2026): 1 coordinador cada 15 chicos y 1 camarera cada 20 adultos. Por 1 persona de más no se suma staff. */
+function coordinadores(n){ return Math.max(1, Math.ceil((n - 1) / 15)); }
+function camareras(a){ return Math.max(1, Math.ceil((a - 1) / 20)); }
+/* Conviene la base que deja menos para sumar. Las dos valen lo mismo; una persona de staff pesa como 6 o 7 invitados (45.000 contra 7.000 en presupuestos). */
 function mejorBase(n, a){
   return (esBautismo() ? BASE_BAUTISMO : BASES).map(function(b){
     var mn = Math.max(0, n - b.n), ma = Math.max(0, a - b.a);
-    return { nombre: b.nombre, n: b.n, a: b.a, masN: mn, masA: ma, entra: !mn && !ma };
-  }).sort(function(x, y){ return (x.masN + x.masA) - (y.masN + y.masA); })[0];
+    var co = Math.max(0, coordinadores(n) - coordinadores(b.n)), ca = Math.max(0, camareras(a) - camareras(b.a));
+    return { nombre: b.nombre, n: b.n, a: b.a, masN: mn, masA: ma, masCo: co, masCa: ca, peso: mn + ma + (co + ca) * 6.4, entra: !mn && !ma };
+  }).sort(function(x, y){ return x.peso - y.peso; })[0];
 }
 function entraEnBase(n, a){ return mejorBase(n, a).entra; }
 function plural(k, uno, varios){ return k + ' ' + (k === 1 ? uno : varios); }
 /* Lo que se suma a la base, sin valores: los adicionales cambian y los confirma el equipo (Yamila, 29/12/2026) */
-function loQueSuma(b){ return [b.masN ? plural(b.masN, 'chico', 'chicos') : '', b.masA ? plural(b.masA, 'adulto', 'adultos') : '', 'staff extra'].filter(Boolean); }
+function loQueSuma(b){ return [b.masN ? plural(b.masN, 'chico', 'chicos') : '', b.masA ? plural(b.masA, 'adulto', 'adultos') : '', b.masCo ? plural(b.masCo, 'coordinador extra', 'coordinadores extra') : '', b.masCa ? plural(b.masCa, 'camarera extra', 'camareras extra') : ''].filter(Boolean); }
 function cajaBase(n, a, conPrecio){
   var b = mejorBase(n, a), cupo;
   var nombre = esBautismo() ? 'el paquete base' : 'la ' + b.nombre;
